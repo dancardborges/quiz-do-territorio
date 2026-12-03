@@ -1,7 +1,7 @@
 // Tela do celular (jogador)
-import { B } from './backend.js?v=20';
-import { $, show, esc, toast, brand, errMsg, COLORS, LETTERS, ICONS, rankOf, fmt } from './ui.js?v=20';
-import { REACOES, figEmoji, figValid, randomFig, figPicker } from './figurinhas.js?v=20';
+import { B } from './backend.js?v=21';
+import { $, show, esc, toast, brand, errMsg, COLORS, LETTERS, ICONS, rankOf, fmt } from './ui.js?v=21';
+import { REACOES, figEmoji, figValid, randomFig, figPicker } from './figurinhas.js?v=21';
 
 brand();
 const params = new URLSearchParams(location.search);
@@ -154,6 +154,7 @@ function render() {
     if (!pb.hidden) {
       pb.innerHTML = `<span class="m">x${pts === 'triple' ? 3 : 2}</span><span>${pts === 'triple' ? 'PONTOS TRIPLOS!' : 'PONTOS EM DOBRO!'}</span>`;
       pb.classList.toggle('triple', pts === 'triple');
+      if (navigator.vibrate) navigator.vibrate([80, 50, 80, 50, 120]);
     }
     show('s-intro');
     return;
@@ -179,7 +180,8 @@ function renderQuestion() {
     renderedQ = G.qIndex;
     deadline = Date.now() + q.time * 1000;
   }
-  $('#qNum').textContent = qLabel();
+  const bp = G.q && G.q.points;
+  $('#qNum').textContent = qLabel() + (bp === 'triple' ? '  ★ x3' : bp === 'double' ? '  ★ x2' : '');
   $('#qText').textContent = q.text;
   const box = $('#pbtns');
   box.className = 'pbtns' + (q.options.length <= 2 ? ' tf' : '');

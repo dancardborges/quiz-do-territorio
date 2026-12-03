@@ -370,3 +370,16 @@ body.editor #toast { bottom: 90px; }
 .pbonus.triple { background: #FF7A3C; color: #fff; }
 .pbonus[hidden] { display: none; }
 @media (prefers-reduced-motion: reduce) { .bonus8.play .bonus8-in, .bonus8.play .b8-mult, .bonus8.play .b8-top, .bonusbadge, .pbonus { animation: none; } }
+
+/* Selo 8 bits de bônus, dentro da tela (não cobre a pergunta) */
+.b8chip { display: inline-flex; align-items: center; gap: 16px; font-family: var(--pixel); color: #142C47; background: #F4B63A;
+  border: 5px solid #0C1C30; box-shadow: 6px 6px 0 rgba(0,0,0,.35); padding: 12px 20px; margin-bottom: 6px; }
+.b8chip[hidden] { display: none; }
+.b8chip .m { font-size: clamp(2.2rem, 5vw, 3.6rem); line-height: 1; text-shadow: 3px 3px 0 #B9851F; }
+.b8chip .t { font-size: clamp(.9rem, 1.8vw, 1.4rem); }
+.b8chip.triple { background: #FF7A3C; color: #fff; }
+.b8chip.triple .m { text-shadow: 3px 3px 0 #B23A1E; }
+.b8chip.small { padding: 8px 14px; border-width: 4px; box-shadow: 4px 4px 0 rgba(0,0,0,.35); font-size: 1rem; margin: 0; }
+.b8chip.play { animation: b8in .45s steps(5) both, b8shake .5s steps(6) .45s 3, b8blink 1s steps(2) 2s infinite; }
+@media (prefers-reduced-motion: reduce) { .b8chip.play { animation: none; } }
+body:has(#s-question.active) .footer-tag, body:has(#s-reveal.active) .footer-tag { display: none; }

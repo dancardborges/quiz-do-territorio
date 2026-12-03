@@ -7,7 +7,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@400;700;800&family=Press+Start+2P&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css?v=20">
+<link rel="stylesheet" href="css/style.css?v=21">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%23F4B63A'/%3E%3Cpath d='M12 19s-6-3.7-7.6-7.4C3.3 9 4.8 6 7.7 6c1.7 0 2.8.9 3.5 1.9.7-1 1.8-1.9 3.5-1.9 2.9 0 4.4 3 3.3 5.6C16.4 15.3 12 19 12 19z' fill='%230B2B57'/%3E%3C/svg%3E">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" defer></script>
 </head>
@@ -78,6 +78,7 @@
 
 <!-- Pergunta sendo lida -->
 <section class="screen stage-main" id="s-intro">
+  <div class="b8chip" data-bonus hidden></div>
   <div class="pill" id="introNum"></div>
   <div class="qtext" id="introText"></div>
   <div class="introbar"><i id="introBar"></i></div>
@@ -85,7 +86,7 @@
 
 <!-- Pergunta valendo -->
 <section class="screen stage-main" id="s-question">
-  <div class="qhead"><span class="pill" id="qNum"></span><button class="btn ghost small" id="skipBtn">Encerrar tempo ⏭</button></div>
+  <div class="qhead"><span class="row" style="gap:10px"><span class="pill" id="qNum"></span><span class="b8chip small" data-bonus hidden></span></span><button class="btn ghost small" id="skipBtn">Encerrar tempo ⏭</button></div>
   <div class="qtext" id="qText"></div>
   <div class="qmid">
     <div class="timer" id="timer">20</div>
@@ -123,17 +124,9 @@
 <div id="reactLayer" aria-hidden="true"></div>
 <div id="entryLayer" aria-live="polite"></div>
 <div class="countdown" id="countdown" hidden><span id="countNum"></span></div>
-<div class="bonus8" id="bonus8" hidden>
-  <div class="bonus8-in">
-    <div class="b8-top">★ BÔNUS ★</div>
-    <div class="b8-mult" id="b8Mult">x2</div>
-    <div class="b8-txt" id="b8Txt">PONTOS EM DOBRO!</div>
-    <div class="b8-sub">Acerte rápido e leve o prêmio dobrado</div>
-  </div>
-</div>
-<div class="bonusbadge" id="bonusBadge" hidden></div>
+
 
 <div class="footer-tag"><span data-tagline></span> · <span data-version></span></div>
-<script type="module" src="js/host.js?v=20"></script>
+<script type="module" src="js/host.js?v=21"></script>
 </body>
 </html>

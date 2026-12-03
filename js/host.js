@@ -1,10 +1,10 @@
 // Tela do apresentador (telão)
-import { B } from './backend.js?v=20';
+import { B } from './backend.js?v=21';
 import {
   $, $$, show, esc, toast, brand, errMsg, COLORS, LETTERS, ICONS, scoreFor, pointLevel, shuffled, fmt, Sound,
-} from './ui.js?v=20';
-import { EXEMPLO } from './exemplo.js?v=20';
-import { figEmoji } from './figurinhas.js?v=20';
+} from './ui.js?v=21';
+import { EXEMPLO } from './exemplo.js?v=21';
+import { figEmoji } from './figurinhas.js?v=21';
 
 brand();
 const params = new URLSearchParams(location.search);
@@ -332,15 +332,6 @@ async function goIntro(i) {
   buildCur(i);
   closing = false;
   const mult = cur.qq.points === 'triple' ? 3 : cur.qq.points === 'double' ? 2 : 0;
-  // Pergunta bônus: primeiro uma tela só do alerta, depois a pergunta com o tempo de leitura normal
-  if (mult) {
-    state = 'bonus';
-    Sound.track(null);
-    showBonusBadge(0);
-    B.updateGame(pin, { state: 'bonus', qIndex: i, bonus: mult }).catch((e) => toast(errMsg(e)));
-    await bonusSplash(mult);
-    if (state !== 'bonus') return; // o apresentador saiu no meio
-  }
   state = 'intro';
   Sound.track(trackFor());
   const qq = cur.qq;
@@ -359,6 +350,7 @@ async function goIntro(i) {
   show('s-intro');
   const dur = Math.min(6000, 3000 + qq.text.length * 25);
   showBonusBadge(mult);
+  if (mult) Sound.powerup();
   requestAnimationFrame(() => requestAnimationFrame(() => { bar.style.transition = `width ${dur}ms linear`; bar.style.width = '100%'; }));
   try {
     await B.updateGame(pin, { state: 'intro', qIndex: i, q: payload, correct: null, counts: null, ord: cur.ord });
@@ -366,23 +358,17 @@ async function goIntro(i) {
   introH = setTimeout(goQuestion, dur);
 }
 
-// Alerta 8 bits de pergunta bônus (dobro / triplo)
-function bonusSplash(mult) {
-  const box = $('#bonus8');
-  $('#b8Mult').textContent = 'x' + mult;
-  $('#b8Txt').textContent = mult === 3 ? 'PONTOS TRIPLOS!' : 'PONTOS EM DOBRO!';
-  $('#bonus8').querySelector('.b8-sub').textContent = mult === 3 ? 'Acerte rápido e leve o prêmio triplicado' : 'Acerte rápido e leve o prêmio dobrado';
-  box.classList.toggle('triple', mult === 3);
-  box.hidden = false; box.classList.remove('play'); void box.offsetWidth; box.classList.add('play');
-  Sound.powerup();
-  setTimeout(() => Sound.powerup(), 2200); // segundo toque do power-up
-  return sleep(4500).then(() => { box.hidden = true; });
-}
+// Selo 8 bits de pergunta bônus (dobro / triplo), ao lado da pergunta — nunca por cima
 function showBonusBadge(mult) {
-  const b = $('#bonusBadge');
-  b.hidden = !mult;
-  b.textContent = mult === 3 ? '★ x3 PONTOS TRIPLOS' : mult === 2 ? '★ x2 PONTOS EM DOBRO' : '';
-  b.classList.toggle('triple', mult === 3);
+  $$('[data-bonus]').forEach((el) => {
+    el.hidden = !mult;
+    if (!mult) return;
+    el.classList.toggle('triple', mult === 3);
+    el.innerHTML = el.classList.contains('small')
+      ? `★ x${mult} ${mult === 3 ? 'TRIPLO' : 'DOBRO'}`
+      : `<span class="m">x${mult}</span><span class="t">${mult === 3 ? 'PONTOS TRIPLOS!' : 'PONTOS EM DOBRO!'}</span>`;
+    el.classList.remove('play'); void el.offsetWidth; el.classList.add('play');
+  });
 }
 
 async function goQuestion() {
