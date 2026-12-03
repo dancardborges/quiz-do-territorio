@@ -1,7 +1,7 @@
 // Tela do celular (jogador)
-import { B } from './backend.js?v=18';
-import { $, show, esc, toast, brand, errMsg, COLORS, LETTERS, ICONS, rankOf, fmt } from './ui.js?v=18';
-import { REACOES, figEmoji, figValid, randomFig, figPicker } from './figurinhas.js?v=18';
+import { B } from './backend.js?v=19';
+import { $, show, esc, toast, brand, errMsg, COLORS, LETTERS, ICONS, rankOf, fmt } from './ui.js?v=19';
+import { REACOES, figEmoji, figValid, randomFig, figPicker } from './figurinhas.js?v=19';
 
 brand();
 const params = new URLSearchParams(location.search);
@@ -133,6 +133,18 @@ function render() {
   if (st !== 'lobby') $('#figSheet').hidden = true;
   if (st === 'lobby') { show('s-lobby'); return; }
   if (st === 'end') { renderEnd(); return; }
+  if (st === 'bonus') {
+    const m = G.bonus === 3 ? 3 : 2;
+    $('#introNum').textContent = '★ PERGUNTA BÔNUS ★';
+    $('#introText').textContent = m === 3 ? 'A próxima pergunta vale o TRIPLO de pontos!' : 'A próxima pergunta vale o DOBRO de pontos!';
+    const pb = $('#pBonus');
+    pb.hidden = false;
+    pb.innerHTML = `<span class="m">x${m}</span><span>${m === 3 ? 'PONTOS TRIPLOS!' : 'PONTOS EM DOBRO!'}</span>`;
+    pb.classList.toggle('triple', m === 3);
+    if (navigator.vibrate) navigator.vibrate([80, 50, 80, 50, 120]);
+    show('s-intro');
+    return;
+  }
   if (st === 'intro') {
     $('#introNum').textContent = qLabel();
     $('#introText').textContent = G.q ? G.q.text : '';
@@ -142,7 +154,6 @@ function render() {
     if (!pb.hidden) {
       pb.innerHTML = `<span class="m">x${pts === 'triple' ? 3 : 2}</span><span>${pts === 'triple' ? 'PONTOS TRIPLOS!' : 'PONTOS EM DOBRO!'}</span>`;
       pb.classList.toggle('triple', pts === 'triple');
-      if (navigator.vibrate) navigator.vibrate([60, 40, 60]);
     }
     show('s-intro');
     return;

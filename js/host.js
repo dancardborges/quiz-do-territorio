@@ -1,10 +1,10 @@
 // Tela do apresentador (telão)
-import { B } from './backend.js?v=18';
+import { B } from './backend.js?v=19';
 import {
   $, $$, show, esc, toast, brand, errMsg, COLORS, LETTERS, ICONS, scoreFor, pointLevel, shuffled, fmt, Sound,
-} from './ui.js?v=18';
-import { EXEMPLO } from './exemplo.js?v=18';
-import { figEmoji } from './figurinhas.js?v=18';
+} from './ui.js?v=19';
+import { EXEMPLO } from './exemplo.js?v=19';
+import { figEmoji } from './figurinhas.js?v=19';
 
 brand();
 const params = new URLSearchParams(location.search);
@@ -164,7 +164,7 @@ function watchReactions() {
   if (unR) unR();
   rPin = pin;
   unR = B.watchReactions(pin, (r) => {
-    if (state === 'question' || state === 'closing' || state === 'intro' || state === 'starting') return;
+    if (state === 'question' || state === 'closing' || state === 'intro' || state === 'starting' || state === 'bonus') return;
     bumpEnergy(r.uid);
     const layer = $('#reactLayer');
     if (!layer || layer.childElementCount > 50) return;
@@ -331,6 +331,16 @@ async function goIntro(i) {
   clearInterval(timerH); clearTimeout(introH);
   buildCur(i);
   closing = false;
+  const mult = cur.qq.points === 'triple' ? 3 : cur.qq.points === 'double' ? 2 : 0;
+  // Pergunta bônus: primeiro uma tela só do alerta, depois a pergunta com o tempo de leitura normal
+  if (mult) {
+    state = 'bonus';
+    Sound.track(null);
+    showBonusBadge(0);
+    B.updateGame(pin, { state: 'bonus', qIndex: i, bonus: mult }).catch((e) => toast(errMsg(e)));
+    await bonusSplash(mult);
+    if (state !== 'bonus') return; // o apresentador saiu no meio
+  }
   state = 'intro';
   Sound.track(trackFor());
   const qq = cur.qq;
@@ -347,10 +357,8 @@ async function goIntro(i) {
   const bar = $('#introBar');
   bar.style.transition = 'none'; bar.style.width = '0';
   show('s-intro');
-  let dur = Math.min(6000, 3000 + qq.text.length * 25);
-  const mult = qq.points === 'triple' ? 3 : qq.points === 'double' ? 2 : 0;
+  const dur = Math.min(6000, 3000 + qq.text.length * 25);
   showBonusBadge(mult);
-  if (mult) { bonusSplash(mult); dur += 4600; }
   requestAnimationFrame(() => requestAnimationFrame(() => { bar.style.transition = `width ${dur}ms linear`; bar.style.width = '100%'; }));
   try {
     await B.updateGame(pin, { state: 'intro', qIndex: i, q: payload, correct: null, counts: null, ord: cur.ord });
@@ -368,7 +376,7 @@ function bonusSplash(mult) {
   box.hidden = false; box.classList.remove('play'); void box.offsetWidth; box.classList.add('play');
   Sound.powerup();
   setTimeout(() => Sound.powerup(), 2200); // segundo toque do power-up
-  setTimeout(() => { box.hidden = true; }, 4500);
+  return sleep(4500).then(() => { box.hidden = true; });
 }
 function showBonusBadge(mult) {
   const b = $('#bonusBadge');
@@ -516,6 +524,7 @@ function countUpScores() {
 }
 
 $('#nextBtn').onclick = () => {
+  if (state !== 'board') return; // evita clique duplo
   if (cur.i + 1 < quiz.questions.length) goIntro(cur.i + 1);
   else goEnd();
 };
@@ -595,7 +604,7 @@ async function resume(p) {
     if (g.state === 'end') { renderPodium(); return; }
     watchPlayers();
     buildCur(g.qIndex, g.ord);
-    if (g.state === 'intro') { goIntro(g.qIndex); return; }
+    if (g.state === 'intro' || g.state === 'bonus') { goIntro(g.qIndex); return; }
     if (g.state === 'question' || g.state === 'closing') {
       answers = new Map();
       unA = B.watchAnswers(pin, g.qIndex, (list) => { answers = new Map(list.map((a) => [a.uid, a])); });
