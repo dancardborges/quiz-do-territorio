@@ -1,6 +1,6 @@
 // Editor de quiz
-import { B } from './backend.js?v=9';
-import { $, $$, esc, toast, brand, errMsg, COLORS, ICONS, POINT_LEVELS, parsePoints } from './ui.js?v=9';
+import { B } from './backend.js?v=10';
+import { $, $$, esc, toast, brand, errMsg, COLORS, ICONS, POINT_LEVELS, parsePoints } from './ui.js?v=10';
 
 brand();
 const params = new URLSearchParams(location.search);
