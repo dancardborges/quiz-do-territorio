@@ -1,10 +1,10 @@
 // Tela do apresentador (telão)
-import { B } from './backend.js?v=10';
+import { B } from './backend.js?v=11';
 import {
   $, $$, show, esc, toast, brand, errMsg, COLORS, LETTERS, ICONS, scoreFor, pointLevel, shuffled, fmt, Sound,
-} from './ui.js?v=10';
-import { EXEMPLO } from './exemplo.js?v=10';
-import { figEmoji } from './figurinhas.js?v=10';
+} from './ui.js?v=11';
+import { EXEMPLO } from './exemplo.js?v=11';
+import { figEmoji } from './figurinhas.js?v=11';
 
 brand();
 const params = new URLSearchParams(location.search);
@@ -46,9 +46,16 @@ $('#logoutBtn').onclick = async () => { await B.hostSignOut(); location.href = '
 $('#soundBtn').onclick = () => {
   Sound.on = !Sound.on;
   $('#soundBtn').textContent = Sound.on ? '🔊 Som' : '🔇 Som';
-  if (state === 'lobby') Sound.lobby(opts.music);
-  else Sound.lobby(false);
+  Sound.track(trackFor());
 };
+// qual música combina com o momento do jogo
+function trackFor() {
+  if (!opts.music) return null;
+  if (state === 'lobby') return 'lobby';
+  if (state === 'intro' || state === 'question') return 'question';
+  if (state === 'end') return 'party';
+  return null;
+}
 $('#fsBtn').onclick = toggleFull;
 function toggleFull() {
   if (!document.fullscreenElement) document.documentElement.requestFullscreen?.();
@@ -70,6 +77,7 @@ window.addEventListener('beforeunload', (e) => {
 // ---------- painel ----------
 async function dash() {
   state = 'dash';
+  Sound.track(null);
   $('#topPin').hidden = true;
   show('s-dash');
   try { opts = { ...opts, ...JSON.parse(localStorage.getItem('apsjogo_opts') || '{}') }; } catch {}
@@ -324,6 +332,7 @@ async function goIntro(i) {
   buildCur(i);
   closing = false;
   state = 'intro';
+  Sound.track(trackFor());
   const qq = cur.qq;
   const payload = {
     type: qq.type || 'quiz',
@@ -387,6 +396,7 @@ async function closeQuestion() {
   closing = true;
   clearInterval(timerH);
   state = 'closing';
+  Sound.track(null);
   Sound.gong();
   try { await B.updateGame(pin, { state: 'closing' }); } catch (e) { toast(errMsg(e)); }
   await sleep(1500); // dá tempo para as últimas respostas chegarem
@@ -478,7 +488,11 @@ function renderPodium() {
   $('#podTitle').textContent = quiz && quiz.title ? quiz.title : 'Pódio';
   $('#podium').innerHTML = slot(1, 'p2') + slot(0, 'p1') + slot(2, 'p3');
   show('s-podium');
-  setTimeout(() => { Sound.fanfare(); confetti(); }, 2600);
+  // rufar de tambores enquanto o pódio sobe → vitória → música de festa
+  Sound.track(null);
+  Sound.drumroll(2.5);
+  setTimeout(() => { Sound.victory(); confetti(); }, 2600);
+  setTimeout(() => { if (state === 'end') Sound.track(trackFor()); }, 4800);
 }
 
 function confetti() {

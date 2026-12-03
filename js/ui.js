@@ -1,5 +1,5 @@
 // Utilidades compartilhadas: cores, ícones, sons, pontuação.
-import { CONFIG } from './config.js?v=10';
+import { CONFIG } from './config.js?v=11';
 
 export const COLORS = ['#E0533D', '#11967F', '#E39414', '#4C5BD4'];
 export const LETTERS = ['A', 'B', 'C', 'D'];
@@ -115,52 +115,97 @@ export const Sound = {
   // contagem 3, 2, 1… e o "Valendo!"
   count(n) { if (this.on) tone(n > 0 ? 587 : 1175, n > 0 ? 0.16 : 0.45, 'square', 0.09); },
   go() { if (this.on) [784, 988, 1175, 1568].forEach((f, i) => tone(f, 0.22, 'square', 0.07, i * 0.07)); },
-  // trilha 8 bits original para o saguão (melodia própria, gerada no navegador)
-  _loop: null,
-  lobby(on) {
-    clearInterval(this._loop); this._loop = null;
-    if (!on || !this.on) return;
+  // Trilhas 8 bits originais (geradas no navegador): 'lobby', 'question', 'party' ou null para silêncio
+  _loop: null, _track: null,
+  track(name) {
+    if (name === this._track && this._loop) return;
+    clearInterval(this._loop); this._loop = null; this._track = name;
+    if (!name || !this.on || !TRACKS[name]) return;
     const c = ctx(); if (!c) return;
-    const step = 60 / 150 / 2; // colcheias a 150 bpm
+    const T = TRACKS[name];
+    const step = 60 / T.bpm / 2; // colcheias
     let next = c.currentTime + 0.1, i = 0;
     this._loop = setInterval(() => {
-      while (next < c.currentTime + 0.15) { chipStep(i, next - c.currentTime, step); next += step; i++; }
+      while (next < c.currentTime + 0.15) { T.play(i, next - c.currentTime, step); next += step; i++; }
     }, 25);
+  },
+  lobby(on) { this.track(on ? 'lobby' : null); },
+  // rufar de tambores (crescendo) antes do pódio
+  drumroll(sec = 2.4) {
+    if (!this.on) return;
+    const n = Math.floor(sec / 0.045);
+    for (let k = 0; k < n; k++) snare(k * 0.045, 0.03 + 0.12 * (k / n));
+  },
+  // "fase concluída": vinheta de vitória original + prato
+  victory() {
+    if (!this.on) return;
+    crash(0, 0.18);
+    const run = [72, 76, 79, 84, 79, 84, 88];
+    run.forEach((m, k) => tone(mid(m), 0.12, 'square', 0.07, k * 0.09));
+    const t = run.length * 0.09;
+    [[84, 88, 91], [86, 89, 93], [88, 91, 96]].forEach((ch, k) => ch.forEach((m) => tone(mid(m), k === 2 ? 1.1 : 0.22, 'square', 0.045, t + k * 0.24)));
+    [48, 50, 52].forEach((m, k) => tone(mid(m), k === 2 ? 1.1 : 0.22, 'triangle', 0.14, t + k * 0.24));
+    [0, 0.24, 0.48].forEach((d) => snare(t + d, 0.12));
   },
 };
 
-// Música do saguão: progressão I–vi–IV–V em dó maior, melodia original.
+// ---------- trilhas ----------
 const mid = (m) => 440 * Math.pow(2, (m - 69) / 12);
-const MELODY = [
-  72, 0, 76, 79, 76, 0, 74, 72,   69, 0, 72, 76, 74, 72, 69, 0,
-  65, 69, 72, 0, 77, 76, 74, 72,  71, 0, 74, 0, 79, 0, 0, 0,
-  72, 76, 79, 84, 83, 79, 76, 0,  81, 0, 79, 76, 72, 0, 76, 0,
-  77, 76, 74, 72, 74, 0, 77, 0,   79, 0, 74, 71, 67, 0, 0, 0,
-];
-const BASS = [48, 45, 41, 43]; // dó, lá, fá, sol
 let noiseBuf = null;
-function hat(when, vol) {
+function noise(when, vol, dur, freq, type = 'highpass') {
   const c = ctx(); if (!c) return;
-  if (!noiseBuf) { noiseBuf = c.createBuffer(1, c.sampleRate * 0.05, c.sampleRate); const d = noiseBuf.getChannelData(0); for (let k = 0; k < d.length; k++) d[k] = Math.random() * 2 - 1; }
+  if (!noiseBuf) { noiseBuf = c.createBuffer(1, c.sampleRate * 1.5, c.sampleRate); const d = noiseBuf.getChannelData(0); for (let k = 0; k < d.length; k++) d[k] = Math.random() * 2 - 1; }
   const s = c.createBufferSource(); const g = c.createGain(); const f = c.createBiquadFilter();
-  s.buffer = noiseBuf; f.type = 'highpass'; f.frequency.value = 6000;
+  s.buffer = noiseBuf; f.type = type; f.frequency.value = freq;
   const t = c.currentTime + when;
-  g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.04);
-  s.connect(f).connect(g).connect(c.destination); s.start(t); s.stop(t + 0.05);
+  g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  s.connect(f).connect(g).connect(c.destination); s.start(t); s.stop(t + dur + 0.02);
 }
-function kick(when) {
+const hat = (when, vol) => noise(when, vol, 0.04, 6000);
+const snare = (when, vol) => noise(when, vol, 0.09, 1800, 'bandpass');
+const crash = (when, vol) => noise(when, vol, 1.2, 4000);
+function kick(when, vol = 0.22) {
   const c = ctx(); if (!c) return;
   const o = c.createOscillator(); const g = c.createGain(); const t = c.currentTime + when;
   o.frequency.setValueAtTime(150, t); o.frequency.exponentialRampToValueAtTime(45, t + 0.12);
-  g.gain.setValueAtTime(0.22, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.14);
+  g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.14);
   o.connect(g).connect(c.destination); o.start(t); o.stop(t + 0.16);
 }
-function chipStep(i, when, step) {
-  const m = MELODY[i % MELODY.length];
-  if (m) tone(mid(m), step * 0.9, 'square', 0.035, when);
-  const bar = Math.floor(i / 8) % 4;
-  const root = BASS[bar] + (i % 2 ? 12 : 0);
-  tone(mid(root), step * 0.8, 'triangle', 0.09, when);
-  if (i % 4 === 0) kick(when);
-  if (i % 2 === 1) hat(when, 0.025);
-}
+
+const TRACKS = {
+  // Saguão: animada, I–vi–IV–V em dó maior
+  lobby: {
+    bpm: 150,
+    mel: [72, 0, 76, 79, 76, 0, 74, 72, 69, 0, 72, 76, 74, 72, 69, 0, 65, 69, 72, 0, 77, 76, 74, 72, 71, 0, 74, 0, 79, 0, 0, 0,
+      72, 76, 79, 84, 83, 79, 76, 0, 81, 0, 79, 76, 72, 0, 76, 0, 77, 76, 74, 72, 74, 0, 77, 0, 79, 0, 74, 71, 67, 0, 0, 0],
+    bass: [48, 45, 41, 43],
+    play(i, w, st) {
+      const m = this.mel[i % this.mel.length]; if (m) tone(mid(m), st * 0.9, 'square', 0.035, w);
+      tone(mid(this.bass[Math.floor(i / 8) % 4] + (i % 2 ? 12 : 0)), st * 0.8, 'triangle', 0.09, w);
+      if (i % 4 === 0) kick(w); if (i % 2 === 1) hat(w, 0.025);
+    },
+  },
+  // Perguntas: suspense tranquilo e BAIXINHO (arpejo em lá menor), para não ficar silêncio
+  question: {
+    bpm: 112,
+    arp: [[57, 60, 64, 60], [53, 57, 60, 57], [48, 52, 55, 52], [55, 59, 62, 59]], // Am F C G
+    play(i, w, st) {
+      const bar = Math.floor(i / 8) % 4, ch = this.arp[bar];
+      tone(mid(ch[i % 4] + 12), st * 0.85, 'triangle', 0.028, w);
+      if (i % 8 === 0) tone(mid(ch[0] - 12), st * 6, 'triangle', 0.05, w);
+      if (i % 4 === 2) hat(w, 0.008);
+    },
+  },
+  // Pódio: música de festa
+  party: {
+    bpm: 160,
+    mel: [72, 72, 0, 76, 79, 0, 76, 0, 77, 77, 0, 81, 84, 0, 81, 0, 79, 0, 83, 0, 86, 0, 83, 79, 84, 0, 79, 0, 76, 0, 72, 0],
+    bass: [48, 41, 43, 48],
+    play(i, w, st) {
+      const m = this.mel[i % this.mel.length]; if (m) tone(mid(m), st * 0.85, 'square', 0.032, w);
+      tone(mid(this.bass[Math.floor(i / 8) % 4] + (i % 2 ? 12 : 0)), st * 0.7, 'triangle', 0.08, w);
+      if (i % 2 === 0) kick(w, 0.18); if (i % 4 === 2) snare(w, 0.05); if (i % 2 === 1) hat(w, 0.02);
+    },
+  },
+};
+
