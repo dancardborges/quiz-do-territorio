@@ -1,7 +1,7 @@
 // Tela do celular (jogador)
-import { B } from './backend.js?v=22';
-import { $, show, esc, toast, brand, errMsg, COLORS, LETTERS, ICONS, rankOf, fmt } from './ui.js?v=22';
-import { REACOES, figEmoji, figValid, randomFig, figPicker } from './figurinhas.js?v=22';
+import { B } from './backend.js?v=23';
+import { $, show, esc, toast, brand, errMsg, COLORS, LETTERS, ICONS, rankOf, fmt } from './ui.js?v=23';
+import { REACOES, figEmoji, figValid, randomFig, figPicker } from './figurinhas.js?v=23';
 
 brand();
 const params = new URLSearchParams(location.search);
@@ -123,7 +123,8 @@ function footer() {
   $('#fbRank').textContent = r ? `${r}º lugar` : '';
   $('#fbScore').textContent = `${fmt(e ? e.s : 0)} pts`;
 }
-const qLabel = () => `Pergunta ${G.qIndex + 1} de ${G.total}`;
+const isLastQ = () => G.total > 1 && G.qIndex + 1 === G.total;
+const qLabel = () => `Pergunta ${G.qIndex + 1} de ${G.total}` + (isLastQ() ? ' · ÚLTIMA!' : '');
 
 function render() {
   setNames();
@@ -149,6 +150,8 @@ function render() {
     $('#introNum').textContent = qLabel();
     $('#introText').textContent = G.q ? G.q.text : '';
     const pts = G.q && G.q.points;
+    $('#pLast').hidden = !isLastQ();
+    if (isLastQ() && navigator.vibrate && !(pts === 'double' || pts === 'triple')) navigator.vibrate([120, 60, 120]);
     const pb = $('#pBonus');
     pb.hidden = !(pts === 'double' || pts === 'triple');
     if (!pb.hidden) {
@@ -183,10 +186,11 @@ function renderQuestion() {
   const bp = G.q && G.q.points;
   $('#qNum').textContent = qLabel() + (bp === 'triple' ? '  ★ x3' : bp === 'double' ? '  ★ x2' : '');
   $('#qText').textContent = q.text;
+  $('#qText').classList.toggle('long', q.text.length > 110);
   const box = $('#pbtns');
   box.className = 'pbtns' + (q.options.length <= 2 ? ' tf' : '');
   box.innerHTML = q.options.map((o, i) => `
-    <button class="pbtn" data-i="${i}" style="background:${COLORS[i]}">
+    <button class="pbtn${o.length > 60 ? ' long' : ''}" data-i="${i}" style="background:${COLORS[i]}">
       <span class="ic">${ICONS[i]}</span>
       <span class="lt">${LETTERS[i]}</span>
       <span>${esc(o)}</span>

@@ -1,10 +1,10 @@
 // Tela do apresentador (telão)
-import { B } from './backend.js?v=22';
+import { B } from './backend.js?v=23';
 import {
   $, $$, show, esc, toast, brand, errMsg, COLORS, LETTERS, ICONS, scoreFor, pointLevel, shuffled, fmt, Sound,
-} from './ui.js?v=22';
-import { EXEMPLO } from './exemplo.js?v=22';
-import { figEmoji } from './figurinhas.js?v=22';
+} from './ui.js?v=23';
+import { EXEMPLO } from './exemplo.js?v=23';
+import { figEmoji } from './figurinhas.js?v=23';
 
 brand();
 const params = new URLSearchParams(location.search);
@@ -319,13 +319,23 @@ function buildCur(i, ord) {
 function answersHtml(marks) {
   return cur.disp.map((t, d) => {
     const cls = marks ? (cur.correct.includes(d) ? 'right' : 'wrong') : '';
-    return `<div class="ans ${cls}" style="background:${COLORS[d]}">
+    const lg = t.length > 90 ? ' xlong' : t.length > 45 ? ' long' : '';
+    return `<div class="ans ${cls}${lg}" style="background:${COLORS[d]}">
       <span class="ic">${ICONS[d]}</span><span class="tx">${esc(t)}</span>
       <span class="mk"><svg viewBox="0 0 24 24" width="70%" height="70%"><path d="M4 12.5l5 5L20 6.5" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
     </div>`;
   }).join('');
 }
-const qLabel = () => `Pergunta ${cur.i + 1} de ${quiz.questions.length}`;
+const isLastQ = () => cur.i + 1 >= quiz.questions.length && quiz.questions.length > 1;
+const qLabel = () => `Pergunta ${cur.i + 1} de ${quiz.questions.length}` + (isLastQ() ? ' · ÚLTIMA!' : '');
+function showLastBadge(on) {
+  $$('[data-last]').forEach((el) => {
+    el.hidden = !on;
+    if (!on) return;
+    el.innerHTML = el.classList.contains('small') ? '⚑ ÚLTIMA' : '<span class="m">⚑</span><span class="t">ÚLTIMA PERGUNTA!</span>';
+    el.classList.remove('play'); void el.offsetWidth; el.classList.add('play');
+  });
+}
 
 async function goIntro(i) {
   clearInterval(timerH); clearTimeout(introH);
@@ -345,12 +355,14 @@ async function goIntro(i) {
   const tag = pointLevel(qq.points).tag;
   $('#introNum').textContent = qLabel() + (tag ? ' · ' + tag : '');
   $('#introText').textContent = qq.text;
+  $('#introText').classList.toggle('long', qq.text.length > 110);
   const bar = $('#introBar');
   bar.style.transition = 'none'; bar.style.width = '0';
   show('s-intro');
-  const dur = Math.min(6000, 3000 + qq.text.length * 25);
+  const dur = Math.min(7000, 3000 + qq.text.length * 25) + (isLastQ() ? 800 : 0);
   showBonusBadge(mult);
-  if (mult) Sound.powerup();
+  showLastBadge(isLastQ());
+  if (mult || isLastQ()) Sound.powerup();
   requestAnimationFrame(() => requestAnimationFrame(() => { bar.style.transition = `width ${dur}ms linear`; bar.style.width = '100%'; }));
   try {
     await B.updateGame(pin, { state: 'intro', qIndex: i, q: payload, correct: null, counts: null, ord: cur.ord });
@@ -385,6 +397,8 @@ async function goQuestion() {
   });
   $('#qNum').textContent = qLabel();
   $('#qText').textContent = qq.text;
+  $('#qText').classList.toggle('long', qq.text.length > 110);
+  $('#s-question').classList.toggle('dense', qq.text.length > 110 || cur.disp.some((t) => t.length > 45));
   $('#qMedia').innerHTML = qq.img ? `<img class="qimg" src="${qq.img}" alt="">` : '';
   $('#qMedia').className = qq.img ? '' : 'qimg-ph';
   $('#qAnswers').innerHTML = answersHtml(false);
@@ -412,7 +426,7 @@ async function closeQuestion() {
   closing = true;
   clearInterval(timerH);
   state = 'closing';
-  showBonusBadge(0);
+  showBonusBadge(0); showLastBadge(false);
   Sound.track(null);
   Sound.gong();
   try { await B.updateGame(pin, { state: 'closing' }); } catch (e) { toast(errMsg(e)); }
@@ -489,6 +503,16 @@ function renderBoard() {
     : '<div class="card">Ninguém pontuou ainda.</div>';
   const last = cur.i + 1 >= quiz.questions.length;
   $('#nextBtn').textContent = last ? 'Ver pódio 🏆' : 'Próxima ▶';
+  const nextIsLast = cur.i + 2 === quiz.questions.length && quiz.questions.length > 1;
+  const nl = $('#nextLast');
+  nl.hidden = !nextIsLast;
+  if (nextIsLast) {
+    const np = quiz.questions[cur.i + 1].points;
+    const nm = np === 'triple' ? 3 : np === 'double' ? 2 : 0;
+    nl.textContent = '⚑ PRÓXIMA: ÚLTIMA PERGUNTA' + (nm ? ` · VALE ${nm === 3 ? 'O TRIPLO' : 'O DOBRO'}!` : '!');
+    nl.classList.remove('play'); void nl.offsetWidth; nl.classList.add('play');
+    $('#nextBtn').textContent = 'Última pergunta ▶';
+  }
   show('s-board');
   boardAnim(shown.map(([u]) => u), newPos, prevPos);
 }

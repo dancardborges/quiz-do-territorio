@@ -7,7 +7,8 @@ service cloud.firestore {
     // Apresentador = quem entra com e-mail e senha cadastrados no Firebase.
     function isHost() {
       return request.auth != null
-        && request.auth.token.firebase.sign_in_provider == 'password';
+        && request.auth.token.firebase.sign_in_provider == 'password'
+        && request.auth.token.email in ['SEU-EMAIL-AQUI@gmail.com'];
     }
 
     // Quizzes: só a equipe (apresentadores) lê e edita.

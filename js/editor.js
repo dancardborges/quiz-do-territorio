@@ -1,6 +1,6 @@
 // Editor de quiz
-import { B } from './backend.js?v=22';
-import { $, $$, esc, toast, brand, errMsg, COLORS, ICONS, POINT_LEVELS, parsePoints } from './ui.js?v=22';
+import { B } from './backend.js?v=23';
+import { $, $$, esc, toast, brand, errMsg, COLORS, ICONS, POINT_LEVELS, parsePoints } from './ui.js?v=23';
 
 brand();
 const params = new URLSearchParams(location.search);
@@ -50,7 +50,7 @@ function render() {
     const opts = q.options.map((o, k) => `
       <div class="opt" style="background:${COLORS[k]}14">
         <span class="sw" style="background:${COLORS[k]}">${ICONS[k]}</span>
-        <input class="input" type="text" data-o="${k}" maxlength="75" value="${esc(o)}" placeholder="${tf ? '' : `Resposta ${k + 1}${k >= 2 ? ' (opcional)' : ''}`}" ${tf ? 'readonly' : ''}>
+        <input class="input" type="text" data-o="${k}" maxlength="150" value="${esc(o)}" placeholder="${tf ? '' : `Resposta ${k + 1}${k >= 2 ? ' (opcional)' : ''}`}" ${tf ? 'readonly' : ''}>
         <label class="c"><input type="${tf ? 'radio' : 'checkbox'}" name="c${i}" data-c="${k}" ${q.correct.includes(k) ? 'checked' : ''}> certa</label>
       </div>`).join('');
     return `<div class="qcard" data-i="${i}">
@@ -71,7 +71,7 @@ function render() {
         <button class="btn danger small" data-a="del" title="Excluir">🗑</button>
       </div>
       <div class="field">
-        <input class="input" data-f="text" maxlength="120" value="${esc(q.text)}" placeholder="Digite a pergunta">
+        <input class="input" data-f="text" maxlength="250" value="${esc(q.text)}" placeholder="Digite a pergunta">
         <span class="counter-ch" data-cnt>${q.text.length}/120</span>
       </div>
       <div class="opts">${opts}</div>
@@ -270,8 +270,8 @@ export function parseRows(rows) {
     const correct = String(r[col + 6] ?? '1').split(/[,;\s]+/).map((x) => Number(x) - 1).filter((x) => x >= 0 && x < options.length);
     const tf = options.length === 2 && /^verdadeiro$/i.test(options[0]) && /^falso$/i.test(options[1]);
     out.push({
-      type: tf ? 'tf' : 'quiz', text: text.slice(0, 120), time, points: parsePoints(r[pCol]), img: '',
-      options: tf ? options : [...options.map((o) => o.slice(0, 75)), '', '', ''].slice(0, 4),
+      type: tf ? 'tf' : 'quiz', text: text.slice(0, 250), time, points: parsePoints(r[pCol]), img: '',
+      options: tf ? options : [...options.map((o) => o.slice(0, 150)), '', '', ''].slice(0, 4),
       correct: correct.length ? (tf ? [correct[0]] : correct) : [0],
     });
   }

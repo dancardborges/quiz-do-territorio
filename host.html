@@ -7,7 +7,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@400;700;800&family=Press+Start+2P&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css?v=22">
+<link rel="stylesheet" href="css/style.css?v=23">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%23F4B63A'/%3E%3Cpath d='M12 19s-6-3.7-7.6-7.4C3.3 9 4.8 6 7.7 6c1.7 0 2.8.9 3.5 1.9.7-1 1.8-1.9 3.5-1.9 2.9 0 4.4 3 3.3 5.6C16.4 15.3 12 19 12 19z' fill='%230B2B57'/%3E%3C/svg%3E">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" defer></script>
 </head>
@@ -78,7 +78,7 @@
 
 <!-- Pergunta sendo lida -->
 <section class="screen stage-main" id="s-intro">
-  <div class="b8chip" data-bonus hidden></div>
+  <div class="chiprow"><div class="b8chip last" data-last hidden></div><div class="b8chip" data-bonus hidden></div></div>
   <div class="pill" id="introNum"></div>
   <div class="qtext" id="introText"></div>
   <div class="introbar"><i id="introBar"></i></div>
@@ -86,7 +86,7 @@
 
 <!-- Pergunta valendo -->
 <section class="screen stage-main" id="s-question">
-  <div class="qhead"><span class="row" style="gap:10px"><span class="pill" id="qNum"></span><span class="b8chip small" data-bonus hidden></span></span><button class="btn ghost small" id="skipBtn">Encerrar tempo ⏭</button></div>
+  <div class="qhead"><span class="row" style="gap:10px"><span class="pill" id="qNum"></span><span class="b8chip small last" data-last hidden></span><span class="b8chip small" data-bonus hidden></span></span><button class="btn ghost small" id="skipBtn">Encerrar tempo ⏭</button></div>
   <div class="qtext" id="qText"></div>
   <div class="qmid">
     <div class="timer" id="timer">20</div>
@@ -106,7 +106,7 @@
 
 <!-- Placar -->
 <section class="screen stage-main" id="s-board">
-  <div class="qhead"><h1 style="font-size:2.6rem">Placar</h1><button class="btn big" id="nextBtn">Próxima ▶</button></div>
+  <div class="qhead"><span class="row" style="gap:16px"><h1 style="font-size:2.6rem">Placar</h1><span class="b8chip small last" id="nextLast" hidden></span></span><button class="btn big" id="nextBtn">Próxima ▶</button></div>
   <div class="board" id="board"></div>
 </section>
 
@@ -127,6 +127,6 @@
 
 
 <div class="footer-tag"><span data-tagline></span> · <span data-version></span></div>
-<script type="module" src="js/host.js?v=22"></script>
+<script type="module" src="js/host.js?v=23"></script>
 </body>
 </html>

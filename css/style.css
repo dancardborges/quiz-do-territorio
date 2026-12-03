@@ -399,3 +399,20 @@ body:has(#s-question.active) .footer-tag, body:has(#s-reveal.active) .footer-tag
 .board.two .brow { font-size: 1.02rem; padding: 6px 14px; grid-template-columns: 44px 1fr auto auto auto; }
 .board.two .brow .pos { font-size: 1.15rem; }
 @media (max-width: 900px) { .board.two { grid-auto-flow: row; grid-template-columns: 1fr; grid-template-rows: none; } }
+
+/* textos longos (pergunta até 250, alternativa até 150 caracteres) */
+.qtext.long { font-size: clamp(1.25rem, 2.5vw, 2.3rem); line-height: 1.2; }
+.ans.long { font-size: clamp(1rem, 1.7vw, 1.55rem); }
+.ans.xlong { font-size: clamp(.9rem, 1.35vw, 1.25rem); line-height: 1.2; }
+.pq.long { font-size: .92rem; }
+.pbtn.long { font-size: .82rem; line-height: 1.15; }
+.pbtn.long .ic { width: 36px; height: 36px; }
+/* última pergunta */
+.chiprow { display: flex; gap: 16px; justify-content: center; flex-wrap: wrap; }
+.chiprow:not(:has(.b8chip:not([hidden]))) { display: none; }
+.b8chip.last, .pbonus.last { background: #E5484D; color: #fff; }
+.b8chip.last .m { text-shadow: 3px 3px 0 #9E2A2E; }
+#s-question.dense { gap: 14px; padding-top: 74px; padding-bottom: 40px; }
+#s-question.dense .qmid { min-height: 0; }
+#s-question.dense .qtext { padding: 18px 28px; }
+#s-question.dense .ans { min-height: 84px; padding: 14px 20px; }
