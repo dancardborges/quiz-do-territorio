@@ -1,10 +1,10 @@
 // Tela do apresentador (telão)
-import { B } from './backend.js?v=7';
+import { B } from './backend.js?v=8';
 import {
   $, $$, show, esc, toast, brand, errMsg, COLORS, LETTERS, ICONS, scoreFor, pointLevel, shuffled, fmt, Sound,
-} from './ui.js?v=7';
-import { EXEMPLO } from './exemplo.js?v=7';
-import { figEmoji } from './figurinhas.js?v=7';
+} from './ui.js?v=8';
+import { EXEMPLO } from './exemplo.js?v=8';
+import { figEmoji } from './figurinhas.js?v=8';
 
 brand();
 const params = new URLSearchParams(location.search);
@@ -148,6 +148,7 @@ function openLobby() {
   watchPlayers();
   show('s-lobby');
   Sound.lobby(opts.music);
+  startLobbyFx();
 }
 
 // Reações que sobem pelo telão
@@ -155,7 +156,8 @@ function watchReactions() {
   if (unR) unR();
   rPin = pin;
   unR = B.watchReactions(pin, (r) => {
-    if (state === 'question' || state === 'closing' || state === 'intro') return;
+    if (state === 'question' || state === 'closing' || state === 'intro' || state === 'starting') return;
+    bumpEnergy(r.uid);
     const layer = $('#reactLayer');
     if (!layer || layer.childElementCount > 40) return;
     const el = document.createElement('div');
@@ -177,7 +179,11 @@ function watchPlayers() {
     avatars = new Map(list.map((p) => [p.uid, p.avatar]));
     // quem foi removido sai do placar também
     for (const uid of Object.keys(board)) if (!players.has(uid)) delete board[uid];
-    if (players.size > before && state === 'lobby') Sound.pop();
+    if (state === 'lobby') {
+      const known = new Set(sprites.keys());
+      if (players.size > before) { Sound.pop(); list.filter((p) => !known.has(p.uid)).slice(0, 3).forEach((p) => announceEntry(p.name, p.avatar)); }
+      syncParade();
+    }
     renderChips();
     if (state === 'question') $('#nAns').textContent = `${answers.size}/${players.size}`;
   });
@@ -197,7 +203,99 @@ function renderChips() {
   });
 }
 
-$('#startBtn').onclick = () => { Sound.lobby(false); Sound.start(); goIntro(0); };
+// ---------- saguão animado ----------
+const reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+const sprites = new Map(); // uid -> {el, x, y, vx, vy, r}
+let paradeRaf = null, hintH = null, energy = 0, energyH = null;
+const HINTS = [
+  '⚡ Quanto mais rápido você acertar, mais pontos ganha!',
+  '👆 Toque nas reações no celular: elas aparecem aqui no telão',
+  '🔥 Encham a barra de energia da sala com reações!',
+  '✨ Fique de olho nas perguntas que valem em dobro e triplo',
+  '🎒 Sua figurinha aparece no ranking e no pódio',
+];
+function syncParade() {
+  const box = $('#parade'); if (!box) return;
+  const W = box.clientWidth || innerWidth, Hh = box.clientHeight || innerHeight;
+  for (const [uid, s] of sprites) if (!players.has(uid)) { s.el.remove(); sprites.delete(uid); }
+  for (const uid of players.keys()) {
+    if (sprites.has(uid) || sprites.size >= 80) continue;
+    const el = document.createElement('div'); el.className = 'sprite pop';
+    el.textContent = figEmoji(avatars.get(uid));
+    box.appendChild(el);
+    const a = Math.random() * Math.PI * 2, sp = 0.6 + Math.random() * 0.9;
+    sprites.set(uid, { el, x: Math.random() * (W - 60), y: Math.random() * (Hh - 60), vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, r: 0 });
+  }
+  for (const [uid, s] of sprites) s.el.textContent = figEmoji(avatars.get(uid));
+}
+function paradeLoop() {
+  const box = $('#parade');
+  if (state !== 'lobby' || !box) { paradeRaf = null; return; }
+  const W = box.clientWidth, Hh = box.clientHeight;
+  for (const s of sprites.values()) {
+    s.x += s.vx; s.y += s.vy; s.r += 0.05;
+    if (s.x < 0 || s.x > W - 56) { s.vx *= -1; s.x = Math.max(0, Math.min(W - 56, s.x)); }
+    if (s.y < 0 || s.y > Hh - 56) { s.vy *= -1; s.y = Math.max(0, Math.min(Hh - 56, s.y)); }
+    s.el.style.transform = `translate(${s.x}px, ${s.y}px) rotate(${Math.sin(s.r) * 12}deg)`;
+  }
+  paradeRaf = requestAnimationFrame(paradeLoop);
+}
+function startLobbyFx() {
+  energy = 0; setEnergy(0);
+  clearInterval(hintH); let h = 0;
+  const showHint = () => { const el = $('#lobbyHint'); el.classList.remove('in'); void el.offsetWidth; el.textContent = HINTS[h++ % HINTS.length]; el.classList.add('in'); };
+  showHint(); hintH = setInterval(showHint, 6000);
+  clearInterval(energyH); energyH = setInterval(() => { if (energy > 0) setEnergy(energy - 1); }, 1000);
+  if (!reduce && !paradeRaf) paradeRaf = requestAnimationFrame(paradeLoop);
+}
+function stopLobbyFx() {
+  clearInterval(hintH); clearInterval(energyH);
+  if (paradeRaf) cancelAnimationFrame(paradeRaf); paradeRaf = null;
+  for (const s of sprites.values()) s.el.remove(); sprites.clear();
+}
+function setEnergy(v) {
+  energy = Math.max(0, Math.min(100, v));
+  $('#energyFill').style.width = energy + '%';
+}
+function bumpEnergy(uid) {
+  if (state !== 'lobby') return;
+  const s = sprites.get(uid);
+  if (s) { s.el.classList.remove('jump'); void s.el.offsetWidth; s.el.classList.add('jump'); }
+  setEnergy(energy + 4);
+  if (energy >= 100) {
+    $('#energyTxt').textContent = '🔥 A sala está pegando fogo!';
+    confetti(); Sound.fanfare();
+    setTimeout(() => { $('#energyTxt').textContent = '⚡ Energia da sala'; setEnergy(40); }, 3500);
+  }
+}
+function announceEntry(name, avatar) {
+  const layer = $('#entryLayer'); if (!layer || layer.childElementCount > 3) return;
+  const el = document.createElement('div'); el.className = 'entry';
+  el.innerHTML = `<span>${figEmoji(avatar)}</span> <b>${esc(name)}</b> entrou!`;
+  layer.appendChild(el); setTimeout(() => el.remove(), 2600);
+}
+
+// contagem 3, 2, 1, Valendo!
+async function countdown() {
+  const box = $('#countdown'), num = $('#countNum');
+  box.hidden = false;
+  for (const n of [3, 2, 1, 0]) {
+    num.textContent = n || 'Valendo!';
+    num.className = n ? '' : 'go';
+    void num.offsetWidth; num.classList.add('beat');
+    if (n) Sound.count(n); else Sound.go();
+    await sleep(n ? 800 : 900);
+  }
+  box.hidden = true;
+}
+
+$('#startBtn').onclick = async () => {
+  $('#startBtn').disabled = true;
+  Sound.lobby(false); stopLobbyFx();
+  state = 'starting';
+  await countdown();
+  goIntro(0);
+};
 
 // ---------- perguntas ----------
 function buildCur(i, ord) {

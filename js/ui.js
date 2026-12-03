@@ -1,5 +1,5 @@
 // Utilidades compartilhadas: cores, ícones, sons, pontuação.
-import { CONFIG } from './config.js?v=7';
+import { CONFIG } from './config.js?v=8';
 
 export const COLORS = ['#E0533D', '#11967F', '#E39414', '#4C5BD4'];
 export const LETTERS = ['A', 'B', 'C', 'D'];
@@ -112,13 +112,55 @@ export const Sound = {
   gong() { if (this.on) { tone(196, 1.2, 'sine', 0.25); tone(392, 0.8, 'sine', 0.08); } },
   start() { if (this.on) [523, 659, 784].forEach((f, i) => tone(f, 0.18, 'triangle', 0.14, i * 0.12)); },
   fanfare() { if (this.on) [523, 659, 784, 1047, 784, 1047].forEach((f, i) => tone(f, 0.25, 'triangle', 0.16, i * 0.16)); },
-  // música ambiente simples para o saguão
+  // contagem 3, 2, 1… e o "Valendo!"
+  count(n) { if (this.on) tone(n > 0 ? 587 : 1175, n > 0 ? 0.16 : 0.45, 'square', 0.09); },
+  go() { if (this.on) [784, 988, 1175, 1568].forEach((f, i) => tone(f, 0.22, 'square', 0.07, i * 0.07)); },
+  // trilha 8 bits original para o saguão (melodia própria, gerada no navegador)
   _loop: null,
   lobby(on) {
     clearInterval(this._loop); this._loop = null;
     if (!on || !this.on) return;
-    const notes = [262, 330, 392, 330, 294, 349, 440, 349];
-    let i = 0;
-    this._loop = setInterval(() => { tone(notes[i % notes.length], 0.35, 'triangle', 0.05); i++; }, 420);
+    const c = ctx(); if (!c) return;
+    const step = 60 / 150 / 2; // colcheias a 150 bpm
+    let next = c.currentTime + 0.1, i = 0;
+    this._loop = setInterval(() => {
+      while (next < c.currentTime + 0.15) { chipStep(i, next - c.currentTime, step); next += step; i++; }
+    }, 25);
   },
 };
+
+// Música do saguão: progressão I–vi–IV–V em dó maior, melodia original.
+const mid = (m) => 440 * Math.pow(2, (m - 69) / 12);
+const MELODY = [
+  72, 0, 76, 79, 76, 0, 74, 72,   69, 0, 72, 76, 74, 72, 69, 0,
+  65, 69, 72, 0, 77, 76, 74, 72,  71, 0, 74, 0, 79, 0, 0, 0,
+  72, 76, 79, 84, 83, 79, 76, 0,  81, 0, 79, 76, 72, 0, 76, 0,
+  77, 76, 74, 72, 74, 0, 77, 0,   79, 0, 74, 71, 67, 0, 0, 0,
+];
+const BASS = [48, 45, 41, 43]; // dó, lá, fá, sol
+let noiseBuf = null;
+function hat(when, vol) {
+  const c = ctx(); if (!c) return;
+  if (!noiseBuf) { noiseBuf = c.createBuffer(1, c.sampleRate * 0.05, c.sampleRate); const d = noiseBuf.getChannelData(0); for (let k = 0; k < d.length; k++) d[k] = Math.random() * 2 - 1; }
+  const s = c.createBufferSource(); const g = c.createGain(); const f = c.createBiquadFilter();
+  s.buffer = noiseBuf; f.type = 'highpass'; f.frequency.value = 6000;
+  const t = c.currentTime + when;
+  g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.04);
+  s.connect(f).connect(g).connect(c.destination); s.start(t); s.stop(t + 0.05);
+}
+function kick(when) {
+  const c = ctx(); if (!c) return;
+  const o = c.createOscillator(); const g = c.createGain(); const t = c.currentTime + when;
+  o.frequency.setValueAtTime(150, t); o.frequency.exponentialRampToValueAtTime(45, t + 0.12);
+  g.gain.setValueAtTime(0.22, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.14);
+  o.connect(g).connect(c.destination); o.start(t); o.stop(t + 0.16);
+}
+function chipStep(i, when, step) {
+  const m = MELODY[i % MELODY.length];
+  if (m) tone(mid(m), step * 0.9, 'square', 0.035, when);
+  const bar = Math.floor(i / 8) % 4;
+  const root = BASS[bar] + (i % 2 ? 12 : 0);
+  tone(mid(root), step * 0.8, 'triangle', 0.09, when);
+  if (i % 4 === 0) kick(when);
+  if (i % 2 === 1) hat(when, 0.025);
+}
