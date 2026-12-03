@@ -1,10 +1,10 @@
 // Tela do apresentador (telão)
-import { B } from './backend.js?v=12';
+import { B } from './backend.js?v=13';
 import {
   $, $$, show, esc, toast, brand, errMsg, COLORS, LETTERS, ICONS, scoreFor, pointLevel, shuffled, fmt, Sound,
-} from './ui.js?v=12';
-import { EXEMPLO } from './exemplo.js?v=12';
-import { figEmoji } from './figurinhas.js?v=12';
+} from './ui.js?v=13';
+import { EXEMPLO } from './exemplo.js?v=13';
+import { figEmoji } from './figurinhas.js?v=13';
 
 brand();
 const params = new URLSearchParams(location.search);
@@ -456,11 +456,40 @@ function renderBoard() {
   const top = ranking().slice(0, 5);
   $('#board').innerHTML = top.length ? top.map(([, e], k) => `
     <div class="brow"><span class="pos">${k + 1}º</span><span>${figEmoji(e.f)} ${esc(e.n)}</span>
-    <span class="delta">${e.d ? '+' + fmt(e.d) : ''}</span><span>${fmt(e.s)}</span></div>`).join('')
+    <span class="delta">${e.d ? '+' + fmt(e.d) : ''}</span><span class="score" data-from="${(e.s || 0) - (e.d || 0)}" data-to="${e.s || 0}">${fmt((e.s || 0) - (e.d || 0))}</span></div>`).join('')
     : '<div class="card">Ninguém pontuou ainda.</div>';
   const last = cur.i + 1 >= quiz.questions.length;
   $('#nextBtn').textContent = last ? 'Ver pódio 🏆' : 'Próxima ▶';
   show('s-board');
+  countUpScores();
+}
+
+// Placar "somando" os pontos, com som de moedinha
+let countRaf = null;
+function countUpScores() {
+  cancelAnimationFrame(countRaf);
+  const els = $$('#board .score');
+  if (reduce || !els.length) { els.forEach((el) => { el.textContent = fmt(el.dataset.to); }); return; }
+  const DUR = 1400, DELAY = 500, STAGGER = 180;
+  const t0 = performance.now();
+  let lastCoin = 0;
+  const step = (now) => {
+    let running = false, moved = false;
+    els.forEach((el, k) => {
+      const from = Number(el.dataset.from), to = Number(el.dataset.to);
+      const p = Math.min(Math.max((now - t0 - DELAY - k * STAGGER) / DUR, 0), 1);
+      if (p < 1) running = true;
+      if (from === to) return;
+      const eased = 1 - Math.pow(1 - p, 3);
+      const v = Math.round(from + (to - from) * eased);
+      if (el.textContent !== fmt(v)) { el.textContent = fmt(v); if (p > 0 && p < 1) moved = true; }
+      if (p >= 1 && !el.dataset.done) { el.dataset.done = '1'; el.parentElement.classList.add('done'); }
+    });
+    if (moved && now - lastCoin > 95) { Sound.coin(0.05); lastCoin = now; }
+    if (running && state === 'board') countRaf = requestAnimationFrame(step);
+    else if (state === 'board') Sound.coin(0.08);
+  };
+  countRaf = requestAnimationFrame(step);
 }
 
 $('#nextBtn').onclick = () => {
