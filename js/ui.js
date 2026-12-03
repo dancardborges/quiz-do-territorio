@@ -1,5 +1,5 @@
 // Utilidades compartilhadas: cores, ícones, sons, pontuação.
-import { CONFIG } from './config.js?v=19';
+import { CONFIG } from './config.js?v=20';
 
 export const COLORS = ['#E0533D', '#11967F', '#E39414', '#4C5BD4'];
 export const LETTERS = ['A', 'B', 'C', 'D'];
@@ -34,6 +34,8 @@ export function brand() {
   document.title = `${CONFIG.appName}${document.title ? ' · ' + document.title : ''}`;
   $$('[data-app-name]').forEach((el) => { el.textContent = CONFIG.appName; });
   $$('[data-tagline]').forEach((el) => { el.textContent = CONFIG.tagline || ''; });
+  const v = new URL(import.meta.url).searchParams.get('v');
+  $$('[data-version]').forEach((el) => { el.textContent = v ? `versão ${v}` : ''; });
 }
 
 export function errMsg(e) {
