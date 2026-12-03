@@ -1,7 +1,7 @@
 // Tela do celular (jogador)
-import { B } from './backend.js?v=16';
-import { $, show, esc, toast, brand, errMsg, COLORS, LETTERS, ICONS, rankOf, fmt } from './ui.js?v=16';
-import { REACOES, figEmoji, figValid, randomFig, figPicker } from './figurinhas.js?v=16';
+import { B } from './backend.js?v=17';
+import { $, show, esc, toast, brand, errMsg, COLORS, LETTERS, ICONS, rankOf, fmt } from './ui.js?v=17';
+import { REACOES, figEmoji, figValid, randomFig, figPicker } from './figurinhas.js?v=17';
 
 brand();
 const params = new URLSearchParams(location.search);
@@ -136,6 +136,14 @@ function render() {
   if (st === 'intro') {
     $('#introNum').textContent = qLabel();
     $('#introText').textContent = G.q ? G.q.text : '';
+    const pts = G.q && G.q.points;
+    const pb = $('#pBonus');
+    pb.hidden = !(pts === 'double' || pts === 'triple');
+    if (!pb.hidden) {
+      pb.innerHTML = `<span class="m">x${pts === 'triple' ? 3 : 2}</span><span>${pts === 'triple' ? 'PONTOS TRIPLOS!' : 'PONTOS EM DOBRO!'}</span>`;
+      pb.classList.toggle('triple', pts === 'triple');
+      if (navigator.vibrate) navigator.vibrate([60, 40, 60]);
+    }
     show('s-intro');
     return;
   }

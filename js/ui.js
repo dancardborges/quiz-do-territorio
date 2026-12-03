@@ -1,5 +1,5 @@
 // Utilidades compartilhadas: cores, ícones, sons, pontuação.
-import { CONFIG } from './config.js?v=16';
+import { CONFIG } from './config.js?v=17';
 
 export const COLORS = ['#E0533D', '#11967F', '#E39414', '#4C5BD4'];
 export const LETTERS = ['A', 'B', 'C', 'D'];
@@ -112,6 +112,12 @@ export const Sound = {
   gong() { if (this.on) { tone(196, 1.2, 'sine', 0.25); tone(392, 0.8, 'sine', 0.08); } },
   start() { if (this.on) [523, 659, 784].forEach((f, i) => tone(f, 0.18, 'triangle', 0.14, i * 0.12)); },
   fanfare() { if (this.on) [523, 659, 784, 1047, 784, 1047].forEach((f, i) => tone(f, 0.25, 'triangle', 0.16, i * 0.16)); },
+  // power-up de bônus (arpejo subindo + brilho), original
+  powerup() {
+    if (!this.on) return;
+    [60, 64, 67, 72, 76, 79, 84, 88].forEach((m, k) => tone(mid(m), 0.08, 'square', 0.06, k * 0.055));
+    [91, 96, 91, 96, 91, 96].forEach((m, k) => tone(mid(m), 0.06, 'square', 0.04, 0.5 + k * 0.07));
+  },
   // moedinha (efeito próprio: dó → sol, bem curtinho)
   coin(vol = 0.06) { if (this.on) { tone(1047, 0.05, 'square', vol); tone(1568, 0.14, 'square', vol, 0.05); } },
   // contagem 3, 2, 1… e o "Valendo!"

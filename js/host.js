@@ -1,10 +1,10 @@
 // Tela do apresentador (telão)
-import { B } from './backend.js?v=16';
+import { B } from './backend.js?v=17';
 import {
   $, $$, show, esc, toast, brand, errMsg, COLORS, LETTERS, ICONS, scoreFor, pointLevel, shuffled, fmt, Sound,
-} from './ui.js?v=16';
-import { EXEMPLO } from './exemplo.js?v=16';
-import { figEmoji } from './figurinhas.js?v=16';
+} from './ui.js?v=17';
+import { EXEMPLO } from './exemplo.js?v=17';
+import { figEmoji } from './figurinhas.js?v=17';
 
 brand();
 const params = new URLSearchParams(location.search);
@@ -347,12 +347,33 @@ async function goIntro(i) {
   const bar = $('#introBar');
   bar.style.transition = 'none'; bar.style.width = '0';
   show('s-intro');
-  const dur = Math.min(6000, 3000 + qq.text.length * 25);
+  let dur = Math.min(6000, 3000 + qq.text.length * 25);
+  const mult = qq.points === 'triple' ? 3 : qq.points === 'double' ? 2 : 0;
+  showBonusBadge(mult);
+  if (mult) { bonusSplash(mult); dur += 2600; }
   requestAnimationFrame(() => requestAnimationFrame(() => { bar.style.transition = `width ${dur}ms linear`; bar.style.width = '100%'; }));
   try {
     await B.updateGame(pin, { state: 'intro', qIndex: i, q: payload, correct: null, counts: null, ord: cur.ord });
   } catch (e) { toast(errMsg(e)); }
   introH = setTimeout(goQuestion, dur);
+}
+
+// Alerta 8 bits de pergunta bônus (dobro / triplo)
+function bonusSplash(mult) {
+  const box = $('#bonus8');
+  $('#b8Mult').textContent = 'x' + mult;
+  $('#b8Txt').textContent = mult === 3 ? 'PONTOS TRIPLOS!' : 'PONTOS EM DOBRO!';
+  $('#bonus8').querySelector('.b8-sub').textContent = mult === 3 ? 'Acerte rápido e leve o prêmio triplicado' : 'Acerte rápido e leve o prêmio dobrado';
+  box.classList.toggle('triple', mult === 3);
+  box.hidden = false; box.classList.remove('play'); void box.offsetWidth; box.classList.add('play');
+  Sound.powerup();
+  setTimeout(() => { box.hidden = true; }, 2500);
+}
+function showBonusBadge(mult) {
+  const b = $('#bonusBadge');
+  b.hidden = !mult;
+  b.textContent = mult === 3 ? '★ x3 PONTOS TRIPLOS' : mult === 2 ? '★ x2 PONTOS EM DOBRO' : '';
+  b.classList.toggle('triple', mult === 3);
 }
 
 async function goQuestion() {
@@ -396,6 +417,7 @@ async function closeQuestion() {
   closing = true;
   clearInterval(timerH);
   state = 'closing';
+  showBonusBadge(0);
   Sound.track(null);
   Sound.gong();
   try { await B.updateGame(pin, { state: 'closing' }); } catch (e) { toast(errMsg(e)); }
