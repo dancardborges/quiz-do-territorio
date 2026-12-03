@@ -354,7 +354,7 @@ body.editor #toast { bottom: 90px; }
 .bonus8.triple .b8-mult { color: #FF7A3C; text-shadow: 6px 6px 0 #B23A1E, 12px 12px 0 rgba(0,0,0,.35); }
 .b8-txt { font-family: var(--pixel); font-size: clamp(1.1rem, 2.6vw, 2.1rem); color: #fff; margin-top: 8px; }
 .b8-sub { font-family: var(--body); font-weight: 800; font-size: clamp(1rem, 1.6vw, 1.3rem); color: #FFE3A3; margin-top: 16px; }
-.bonus8.play .bonus8-in { animation: b8in .45s steps(5) both, b8shake .5s steps(6) .45s 2; }
+.bonus8.play .bonus8-in { animation: b8in .45s steps(5) both, b8shake .5s steps(6) .45s 2, b8shake .5s steps(6) 2.2s 2; }
 .bonus8.play .b8-mult, .bonus8.play .b8-top { animation: b8blink .3s steps(2) infinite; }
 @keyframes b8in { from { transform: scale(.2); } to { transform: scale(1); } }
 @keyframes b8shake { 0%,100% { transform: translate(0,0); } 25% { transform: translate(-8px,4px); } 50% { transform: translate(8px,-4px); } 75% { transform: translate(-4px,-4px); } }

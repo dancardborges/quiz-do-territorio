@@ -1,10 +1,10 @@
 // Tela do apresentador (telão)
-import { B } from './backend.js?v=17';
+import { B } from './backend.js?v=18';
 import {
   $, $$, show, esc, toast, brand, errMsg, COLORS, LETTERS, ICONS, scoreFor, pointLevel, shuffled, fmt, Sound,
-} from './ui.js?v=17';
-import { EXEMPLO } from './exemplo.js?v=17';
-import { figEmoji } from './figurinhas.js?v=17';
+} from './ui.js?v=18';
+import { EXEMPLO } from './exemplo.js?v=18';
+import { figEmoji } from './figurinhas.js?v=18';
 
 brand();
 const params = new URLSearchParams(location.search);
@@ -350,7 +350,7 @@ async function goIntro(i) {
   let dur = Math.min(6000, 3000 + qq.text.length * 25);
   const mult = qq.points === 'triple' ? 3 : qq.points === 'double' ? 2 : 0;
   showBonusBadge(mult);
-  if (mult) { bonusSplash(mult); dur += 2600; }
+  if (mult) { bonusSplash(mult); dur += 4600; }
   requestAnimationFrame(() => requestAnimationFrame(() => { bar.style.transition = `width ${dur}ms linear`; bar.style.width = '100%'; }));
   try {
     await B.updateGame(pin, { state: 'intro', qIndex: i, q: payload, correct: null, counts: null, ord: cur.ord });
@@ -367,7 +367,8 @@ function bonusSplash(mult) {
   box.classList.toggle('triple', mult === 3);
   box.hidden = false; box.classList.remove('play'); void box.offsetWidth; box.classList.add('play');
   Sound.powerup();
-  setTimeout(() => { box.hidden = true; }, 2500);
+  setTimeout(() => Sound.powerup(), 2200); // segundo toque do power-up
+  setTimeout(() => { box.hidden = true; }, 4500);
 }
 function showBonusBadge(mult) {
   const b = $('#bonusBadge');
