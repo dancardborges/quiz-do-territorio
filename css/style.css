@@ -334,3 +334,7 @@ body.editor #toast { bottom: 90px; }
 .reactbar.endreact { background: rgba(255,255,255,.1); border-radius: 18px; padding: 12px 10px; }
 .reactbar.endreact .reactlabel { font-size: 1rem; opacity: 1; letter-spacing: 0; text-transform: none; }
 .reactbar.endreact .reactbtn { width: 48px; height: 48px; font-size: 1.6rem; }
+
+/* logo da instituição ao lado do nome */
+.orglogo { display: inline-flex; align-items: center; padding-left: 12px; margin-left: 2px; border-left: 2px solid rgba(255,255,255,.35); height: 1.6em; }
+.orglogo img { height: 100%; width: auto; display: block; }
