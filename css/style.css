@@ -383,3 +383,19 @@ body.editor #toast { bottom: 90px; }
 .b8chip.play { animation: b8in .45s steps(5) both, b8shake .5s steps(6) .45s 3, b8blink 1s steps(2) 2s infinite; }
 @media (prefers-reduced-motion: reduce) { .b8chip.play { animation: none; } }
 body:has(#s-question.active) .footer-tag, body:has(#s-reveal.active) .footer-tag { display: none; }
+
+/* placar com até 20 pessoas e troca de posições */
+.brow .nm { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.brow { grid-template-columns: 56px 1fr auto auto auto; will-change: transform; }
+.brow .move { font-size: .95rem; font-weight: 800; min-width: 3ch; text-align: right; }
+.brow .move.up { color: var(--ok); animation: moveIn .5s ease-out; }
+.brow .move.down { color: var(--bad); opacity: .8; }
+.brow.climb { box-shadow: 0 0 0 3px var(--gold), var(--shadow); }
+@keyframes moveIn { from { transform: translateY(8px); opacity: 0; } }
+.board.dense { gap: 7px; }
+.board.dense .brow { padding: 7px 16px; font-size: 1.15rem; border-radius: 12px; }
+.board.dense .brow .pos { font-size: 1.3rem; }
+.board.two { max-width: 1400px; display: grid; grid-auto-flow: column; grid-template-rows: repeat(10, auto); grid-template-columns: 1fr 1fr; column-gap: 16px; }
+.board.two .brow { font-size: 1.02rem; padding: 6px 14px; grid-template-columns: 44px 1fr auto auto auto; }
+.board.two .brow .pos { font-size: 1.15rem; }
+@media (max-width: 900px) { .board.two { grid-auto-flow: row; grid-template-columns: 1fr; grid-template-rows: none; } }

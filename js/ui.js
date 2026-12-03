@@ -1,5 +1,5 @@
 // Utilidades compartilhadas: cores, ícones, sons, pontuação.
-import { CONFIG } from './config.js?v=21';
+import { CONFIG } from './config.js?v=22';
 
 export const COLORS = ['#E0533D', '#11967F', '#E39414', '#4C5BD4'];
 export const LETTERS = ['A', 'B', 'C', 'D'];
@@ -114,6 +114,8 @@ export const Sound = {
   gong() { if (this.on) { tone(196, 1.2, 'sine', 0.25); tone(392, 0.8, 'sine', 0.08); } },
   start() { if (this.on) [523, 659, 784].forEach((f, i) => tone(f, 0.18, 'triangle', 0.14, i * 0.12)); },
   fanfare() { if (this.on) [523, 659, 784, 1047, 784, 1047].forEach((f, i) => tone(f, 0.25, 'triangle', 0.16, i * 0.16)); },
+  // troca de posições no placar (subidinha rápida)
+  swap() { if (this.on) [523, 659, 784, 1047, 1319].forEach((f, k) => tone(f, 0.07, 'square', 0.045, k * 0.045)); },
   // power-up de bônus (arpejo subindo + brilho), original
   powerup() {
     if (!this.on) return;

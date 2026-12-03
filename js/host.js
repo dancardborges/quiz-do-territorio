@@ -1,10 +1,10 @@
 // Tela do apresentador (telão)
-import { B } from './backend.js?v=21';
+import { B } from './backend.js?v=22';
 import {
   $, $$, show, esc, toast, brand, errMsg, COLORS, LETTERS, ICONS, scoreFor, pointLevel, shuffled, fmt, Sound,
-} from './ui.js?v=21';
-import { EXEMPLO } from './exemplo.js?v=21';
-import { figEmoji } from './figurinhas.js?v=21';
+} from './ui.js?v=22';
+import { EXEMPLO } from './exemplo.js?v=22';
+import { figEmoji } from './figurinhas.js?v=22';
 
 brand();
 const params = new URLSearchParams(location.search);
@@ -468,45 +468,87 @@ $('#toBoardBtn').onclick = async () => {
 
 function ranking() { return Object.entries(board).sort((a, b) => b[1].s - a[1].s); }
 
+// Placar: até 20 pessoas. Começa na ordem ANTERIOR, soma os pontos (moedinha)
+// e depois as pessoas trocam de lugar deslizando conforme a nova pontuação.
+const BOARD_MAX = 20;
 function renderBoard() {
   state = 'board';
-  const top = ranking().slice(0, 5);
-  $('#board').innerHTML = top.length ? top.map(([, e], k) => `
-    <div class="brow"><span class="pos">${k + 1}º</span><span>${figEmoji(e.f)} ${esc(e.n)}</span>
-    <span class="delta">${e.d ? '+' + fmt(e.d) : ''}</span><span class="score" data-from="${(e.s || 0) - (e.d || 0)}" data-to="${e.s || 0}">${fmt((e.s || 0) - (e.d || 0))}</span></div>`).join('')
+  const now = ranking();
+  const before = (e) => (e.s || 0) - (e.d || 0);
+  const newPos = new Map(now.map(([u], k) => [u, k + 1]));
+  const prevPos = new Map([...now].sort((x, y) => before(y[1]) - before(x[1])).map(([u], k) => [u, k + 1]));
+  const shown = now.slice(0, BOARD_MAX);
+  const start = [...shown].sort((x, y) => prevPos.get(x[0]) - prevPos.get(y[0]));
+  const box = $('#board');
+  box.classList.toggle('dense', shown.length > 5);
+  box.classList.toggle('two', shown.length > 10);
+  box.innerHTML = shown.length ? start.map(([u, e]) => `
+    <div class="brow" data-uid="${u}"><span class="pos">${prevPos.get(u)}º</span><span class="nm">${figEmoji(e.f)} ${esc(e.n)}</span>
+    <span class="move"></span><span class="delta">${e.d ? '+' + fmt(e.d) : ''}</span>
+    <span class="score" data-from="${before(e)}" data-to="${e.s || 0}">${fmt(before(e))}</span></div>`).join('')
     : '<div class="card">Ninguém pontuou ainda.</div>';
   const last = cur.i + 1 >= quiz.questions.length;
   $('#nextBtn').textContent = last ? 'Ver pódio 🏆' : 'Próxima ▶';
   show('s-board');
-  countUpScores();
+  boardAnim(shown.map(([u]) => u), newPos, prevPos);
 }
 
-// Placar "somando" os pontos, com som de moedinha
-let countRaf = null;
-function countUpScores() {
-  cancelAnimationFrame(countRaf);
+let countRaf = null, swapT = null;
+function boardAnim(finalOrder, newPos, prevPos) {
+  cancelAnimationFrame(countRaf); clearTimeout(swapT);
+  const box = $('#board');
   const els = $$('#board .score');
-  if (reduce || !els.length) { els.forEach((el) => { el.textContent = fmt(el.dataset.to); }); return; }
-  const DUR = 1400, DELAY = 500, STAGGER = 180;
+  const finish = () => reorderBoard(box, finalOrder, newPos, prevPos);
+  if (reduce || !els.length) { els.forEach((el) => { el.textContent = fmt(el.dataset.to); }); finish(); return; }
+  const DUR = 1300, DELAY = 600, STAGGER = 40;
   const t0 = performance.now();
   let lastCoin = 0;
-  const step = (now) => {
+  const step = (t) => {
     let running = false, moved = false;
     els.forEach((el, k) => {
       const from = Number(el.dataset.from), to = Number(el.dataset.to);
-      const p = Math.min(Math.max((now - t0 - DELAY - k * STAGGER) / DUR, 0), 1);
+      const p = Math.min(Math.max((t - t0 - DELAY - k * STAGGER) / DUR, 0), 1);
       if (p < 1) running = true;
       if (from === to) return;
-      const eased = 1 - Math.pow(1 - p, 3);
-      const v = Math.round(from + (to - from) * eased);
+      const v = Math.round(from + (to - from) * (1 - Math.pow(1 - p, 3)));
       if (el.textContent !== fmt(v)) { el.textContent = fmt(v); if (p > 0 && p < 1) moved = true; }
       if (p >= 1 && !el.dataset.done) { el.dataset.done = '1'; el.parentElement.classList.add('done'); }
     });
-    if (moved && now - lastCoin > 95) { Sound.coin(0.05); lastCoin = now; }
-    if (running && state === 'board') countRaf = requestAnimationFrame(step);
-    else if (state === 'board') Sound.coin(0.08);
+    if (moved && t - lastCoin > 95) { Sound.coin(0.05); lastCoin = t; }
+    if (state !== 'board') return;
+    if (running) countRaf = requestAnimationFrame(step);
+    else { Sound.coin(0.08); swapT = setTimeout(finish, 450); }
   };
   countRaf = requestAnimationFrame(step);
+}
+
+// Troca de lugar com animação (mede onde cada um estava, reordena e desliza até o lugar novo)
+function reorderBoard(box, finalOrder, newPos, prevPos) {
+  if (state !== 'board') return;
+  const rows = new Map($$('.brow', box).map((r) => [r.dataset.uid, r]));
+  const first = new Map([...rows].map(([u, r]) => [u, r.getBoundingClientRect()]));
+  let anyMove = false;
+  finalOrder.forEach((u) => {
+    const r = rows.get(u); if (!r) return;
+    r.style.animation = 'none';
+    box.appendChild(r);
+    const diff = prevPos.get(u) - newPos.get(u);
+    r.querySelector('.pos').textContent = newPos.get(u) + 'º';
+    const mv = r.querySelector('.move');
+    if (diff > 0) { mv.textContent = '▲' + diff; mv.className = 'move up'; r.classList.add('climb'); anyMove = true; }
+    else if (diff < 0) { mv.textContent = '▼' + -diff; mv.className = 'move down'; anyMove = true; }
+  });
+  if (reduce) return;
+  rows.forEach((r, u) => {
+    const f = first.get(u), l = r.getBoundingClientRect();
+    const dx = f.left - l.left, dy = f.top - l.top;
+    if (!dx && !dy) return;
+    r.style.transition = 'none';
+    r.style.transform = `translate(${dx}px, ${dy}px)`;
+  });
+  box.offsetWidth; // aplica a posição inicial antes de animar
+  rows.forEach((r) => { r.style.transition = 'transform .9s cubic-bezier(.2,.8,.2,1)'; r.style.transform = ''; });
+  if (anyMove) Sound.swap();
 }
 
 $('#nextBtn').onclick = () => {
