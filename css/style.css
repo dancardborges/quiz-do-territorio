@@ -1,7 +1,7 @@
 :root {
-  --navy: #0B2B57;
-  --blue: #14498F;
-  --blue-2: #1F6CCB;
+  --navy: #142C47;
+  --blue: #1E4A7A;
+  --blue-2: #2563A6;
   --sky: #E8F1FC;
   --cream: #FFF8EC;
   --ink: #1A2233;
@@ -27,9 +27,9 @@ body.stage {
   color: #fff;
   background:
     radial-gradient(circle at 15% 10%, rgba(255,255,255,.10) 0 2px, transparent 3px) 0 0/38px 38px,
-    radial-gradient(1200px 700px at 80% -10%, #2A7BDB 0%, transparent 60%),
+    radial-gradient(1200px 700px at 80% -10%, #3A6FA8 0%, transparent 60%),
     radial-gradient(900px 600px at -10% 110%, #0E8C78 0%, transparent 55%),
-    linear-gradient(160deg, #123F7E, #0B2B57 60%, #081F40);
+    linear-gradient(160deg, #1F4570, #142C47 60%, #0C1C30);
   background-attachment: fixed;
   min-height: 100%;
 }
@@ -48,7 +48,7 @@ input, select, textarea { font-family: inherit; font-size: 1rem; }
 }
 .btn:hover { filter: brightness(1.05); }
 .btn:active { transform: translateY(3px); box-shadow: 0 1px 0 #B9851F; }
-.btn.blue { background: var(--blue-2); color: #fff; box-shadow: 0 4px 0 #0F4790; }
+.btn.blue { background: var(--blue-2); color: #fff; box-shadow: 0 4px 0 #183F6E; }
 .btn.ghost { background: rgba(255,255,255,.14); color: #fff; box-shadow: none; }
 .btn.light { background: #fff; color: var(--blue); box-shadow: 0 4px 0 #C8D3E4; }
 .btn.danger { background: #fff; color: var(--bad); box-shadow: 0 4px 0 #EBC4C0; }
@@ -192,7 +192,7 @@ input, select, textarea { font-family: inherit; font-size: 1rem; }
 .toggle input { width: 20px; height: 20px; accent-color: var(--gold); }
 
 /* ---------- celular (jogador) ---------- */
-body.player { background: linear-gradient(170deg, #134A8E, #0B2B57 70%); color: #fff; min-height: 100%; }
+body.player { background: linear-gradient(170deg, #1F4570, #142C47 70%); color: #fff; min-height: 100%; }
 .pwrap { min-height: 100vh; min-height: 100dvh; flex-direction: column; padding: 16px; gap: 14px; }
 .pwrap.center { align-items: center; justify-content: center; text-align: center; }
 .pstatus { display: flex; justify-content: space-between; align-items: center; font-weight: 800; gap: 10px; }
@@ -259,7 +259,7 @@ body.editor #toast { bottom: 90px; }
 .figgroup { display: grid; gap: 6px; margin-bottom: 10px; }
 .figlabel { font-size: .78rem; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; opacity: .7; text-align: left; }
 .figgrid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; }
-.fig { aspect-ratio: 1; border: 3px solid transparent; border-radius: 14px; background: rgba(11,43,87,.08); font-size: 1.6rem; display: grid; place-items: center; padding: 0; cursor: pointer; transition: transform .1s; }
+.fig { aspect-ratio: 1; border: 3px solid transparent; border-radius: 14px; background: rgba(20,44,71,.08); font-size: 1.6rem; display: grid; place-items: center; padding: 0; cursor: pointer; transition: transform .1s; }
 .fig:hover { transform: scale(1.06); }
 .fig.on { border-color: var(--gold); background: #FFF4DA; transform: scale(1.08); }
 .sheet .fig { background: rgba(255,255,255,.12); }
@@ -269,7 +269,7 @@ body.editor #toast { bottom: 90px; }
 .podfig { font-size: 2.6rem; line-height: 1.1; }
 .sheet { position: fixed; inset: 0; background: rgba(0,0,0,.55); display: flex; align-items: flex-end; z-index: 40; }
 .sheet[hidden] { display: none; }
-.sheet-in { width: 100%; max-height: 88vh; overflow: auto; background: #0B2B57; color: #fff; border-radius: 22px 22px 0 0; padding: 18px max(16px, env(safe-area-inset-left, 0px)) calc(18px + env(safe-area-inset-bottom, 0px)); display: grid; gap: 12px; }
+.sheet-in { width: 100%; max-height: 88vh; overflow: auto; background: #142C47; color: #fff; border-radius: 22px 22px 0 0; padding: 18px max(16px, env(safe-area-inset-left, 0px)) calc(18px + env(safe-area-inset-bottom, 0px)); display: grid; gap: 12px; }
 .sheet-in .figlabel { color: #cfe0f5; }
 
 /* ---------- Reações ---------- */
@@ -336,5 +336,5 @@ body.editor #toast { bottom: 90px; }
 .reactbar.endreact .reactbtn { width: 48px; height: 48px; font-size: 1.6rem; }
 
 /* logo da instituição ao lado do nome */
-.orglogo { display: inline-flex; align-items: center; padding-left: 12px; margin-left: 2px; border-left: 2px solid rgba(255,255,255,.35); height: 1.6em; }
+.orglogo { display: inline-flex; align-items: center; padding-left: 14px; margin-left: 4px; border-left: 2px solid rgba(255,255,255,.35); height: 2.3em; }
 .orglogo img { height: 100%; width: auto; display: block; }
