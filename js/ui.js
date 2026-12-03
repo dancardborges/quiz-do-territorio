@@ -1,5 +1,5 @@
 // Utilidades compartilhadas: cores, ícones, sons, pontuação.
-import { CONFIG } from './config.js?v=11';
+import { CONFIG } from './config.js?v=12';
 
 export const COLORS = ['#E0533D', '#11967F', '#E39414', '#4C5BD4'];
 export const LETTERS = ['A', 'B', 'C', 'D'];
@@ -191,9 +191,10 @@ const TRACKS = {
     arp: [[57, 60, 64, 60], [53, 57, 60, 57], [48, 52, 55, 52], [55, 59, 62, 59]], // Am F C G
     play(i, w, st) {
       const bar = Math.floor(i / 8) % 4, ch = this.arp[bar];
-      tone(mid(ch[i % 4] + 12), st * 0.85, 'triangle', 0.028, w);
-      if (i % 8 === 0) tone(mid(ch[0] - 12), st * 6, 'triangle', 0.05, w);
-      if (i % 4 === 2) hat(w, 0.008);
+      tone(mid(ch[i % 4] + 12), st * 0.8, 'square', 0.022, w);        // arpejo (audível, mas abaixo do saguão)
+      if (i % 2 === 0) tone(mid(ch[0] - 12), st * 1.6, 'triangle', 0.1, w); // baixo pulsando
+      if (i % 4 === 0) kick(w, 0.09);
+      if (i % 4 === 2) hat(w, 0.018);
     },
   },
   // Pódio: música de festa
