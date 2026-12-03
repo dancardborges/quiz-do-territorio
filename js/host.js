@@ -1,10 +1,10 @@
 // Tela do apresentador (telão)
-import { B } from './backend.js?v=13';
+import { B } from './backend.js?v=14';
 import {
   $, $$, show, esc, toast, brand, errMsg, COLORS, LETTERS, ICONS, scoreFor, pointLevel, shuffled, fmt, Sound,
-} from './ui.js?v=13';
-import { EXEMPLO } from './exemplo.js?v=13';
-import { figEmoji } from './figurinhas.js?v=13';
+} from './ui.js?v=14';
+import { EXEMPLO } from './exemplo.js?v=14';
+import { figEmoji } from './figurinhas.js?v=14';
 
 brand();
 const params = new URLSearchParams(location.search);
@@ -503,7 +503,7 @@ async function goEnd() {
   if (unA) unA();
   if (unP) unP();
   renderPodium();
-  setTimeout(() => { if (unR) { unR(); unR = null; } }, 120000); // reações no pódio por 2 minutos
+  setTimeout(() => { if (unR) { unR(); unR = null; } }, 600000); // reações no pódio por 10 minutos
 }
 
 function renderPodium() {
@@ -519,9 +519,11 @@ function renderPodium() {
   show('s-podium');
   // rufar de tambores enquanto o pódio sobe → vitória → música de festa
   Sound.track(null);
-  Sound.drumroll(2.5);
-  setTimeout(() => { Sound.victory(); confetti(); }, 2600);
-  setTimeout(() => { if (state === 'end') Sound.track(trackFor()); }, 4800);
+  setTimeout(() => Sound.coin(0.09), 1100);            // 3º lugar aparece
+  setTimeout(() => Sound.coin(0.09), 2500);            // 2º lugar aparece
+  setTimeout(() => Sound.drumroll(1.6), 2600);         // tambores para o campeão
+  setTimeout(() => { Sound.victory(); confetti(); }, 4200); // 1º lugar
+  setTimeout(() => { if (state === 'end') Sound.track(trackFor()); }, 6400);
 }
 
 function confetti() {

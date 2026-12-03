@@ -1,7 +1,7 @@
 // Tela do celular (jogador)
-import { B } from './backend.js?v=13';
-import { $, show, esc, toast, brand, errMsg, COLORS, LETTERS, ICONS, rankOf, fmt } from './ui.js?v=13';
-import { REACOES, figEmoji, figValid, randomFig, figPicker } from './figurinhas.js?v=13';
+import { B } from './backend.js?v=14';
+import { $, show, esc, toast, brand, errMsg, COLORS, LETTERS, ICONS, rankOf, fmt } from './ui.js?v=14';
+import { REACOES, figEmoji, figValid, randomFig, figPicker } from './figurinhas.js?v=14';
 
 brand();
 const params = new URLSearchParams(location.search);
@@ -99,7 +99,7 @@ $('#figClose').onclick = () => { $('#figSheet').hidden = true; };
 
 // ---- reações (aparecem no telão) ----
 document.querySelectorAll('[data-react]').forEach((bar) => {
-  bar.innerHTML = `<div class="reactlabel">Mande uma reação para o telão</div><div class="reacts">${
+  bar.innerHTML = `<div class="reactlabel">${bar.dataset.label || 'Mande uma reação para o telão'}</div><div class="reacts">${
     REACOES.map((e) => `<button type="button" class="reactbtn" data-e="${e}" aria-label="Reagir ${e}">${e}</button>`).join('')}</div>`;
 });
 let lastReact = 0, reactCount = 0, reactPhase = '';
