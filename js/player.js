@@ -1,7 +1,7 @@
 // Tela do celular (jogador)
-import { B } from './backend.js?v=8';
-import { $, show, esc, toast, brand, errMsg, COLORS, LETTERS, ICONS, rankOf, fmt } from './ui.js?v=8';
-import { REACOES, figEmoji, figValid, randomFig, figPicker } from './figurinhas.js?v=8';
+import { B } from './backend.js?v=9';
+import { $, show, esc, toast, brand, errMsg, COLORS, LETTERS, ICONS, rankOf, fmt } from './ui.js?v=9';
+import { REACOES, figEmoji, figValid, randomFig, figPicker } from './figurinhas.js?v=9';
 
 brand();
 const params = new URLSearchParams(location.search);
@@ -108,7 +108,7 @@ document.addEventListener('click', (ev) => {
   const phase = G ? G.state + ':' + G.qIndex : '';
   if (phase !== reactPhase) { reactPhase = phase; reactCount = 0; }
   const now = Date.now();
-  if (now - lastReact < 900 || reactCount >= 15) return; // evita excesso de envios
+  if (now - lastReact < 700 || reactCount >= 25) return; // evita excesso de envios
   lastReact = now; reactCount++;
   b.classList.add('hit'); setTimeout(() => b.classList.remove('hit'), 200);
   if (navigator.vibrate) navigator.vibrate(15);

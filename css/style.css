@@ -315,3 +315,10 @@ body.editor #toast { bottom: 90px; }
 #countNum.beat { animation: beat .75s cubic-bezier(.2,1.4,.4,1); }
 @keyframes beat { 0% { transform: scale(.3); opacity: 0; } 35% { transform: scale(1.12); opacity: 1; } 100% { transform: scale(1); opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .sprite, .entry, #countNum.beat, .hint.in { animation: none; } }
+
+/* nome de quem reagiu, abaixo do emoji */
+.floatr { flex-wrap: wrap; justify-content: center; max-width: 220px; }
+.floatr .nm { flex-basis: 100%; text-align: center; font-family: var(--body, inherit); font-size: 1rem; font-weight: 800; color: #fff; background: rgba(6,25,52,.75); border-radius: 99px; padding: .15em .7em; margin-top: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 220px; }
+/* mais reações no celular: botões um pouco menores */
+.reacts { gap: 6px; max-width: 380px; margin: 0 auto; }
+.reactbtn { width: 42px; height: 42px; font-size: 1.45rem; }

@@ -1,10 +1,10 @@
 // Tela do apresentador (telão)
-import { B } from './backend.js?v=8';
+import { B } from './backend.js?v=9';
 import {
   $, $$, show, esc, toast, brand, errMsg, COLORS, LETTERS, ICONS, scoreFor, pointLevel, shuffled, fmt, Sound,
-} from './ui.js?v=8';
-import { EXEMPLO } from './exemplo.js?v=8';
-import { figEmoji } from './figurinhas.js?v=8';
+} from './ui.js?v=9';
+import { EXEMPLO } from './exemplo.js?v=9';
+import { figEmoji } from './figurinhas.js?v=9';
 
 brand();
 const params = new URLSearchParams(location.search);
@@ -159,12 +159,13 @@ function watchReactions() {
     if (state === 'question' || state === 'closing' || state === 'intro' || state === 'starting') return;
     bumpEnergy(r.uid);
     const layer = $('#reactLayer');
-    if (!layer || layer.childElementCount > 40) return;
+    if (!layer || layer.childElementCount > 50) return;
     const el = document.createElement('div');
     el.className = 'floatr';
     el.style.left = (4 + Math.random() * 88) + '%';
     el.style.setProperty('--dx', (Math.random() * 120 - 60) + 'px');
-    el.innerHTML = `<span class="who">${figEmoji(avatars.get(r.uid))}</span><span>${esc(r.e)}</span>`;
+    const nome = players.get(r.uid) || '';
+    el.innerHTML = `<span class="who">${figEmoji(avatars.get(r.uid))}</span><span>${esc(r.e)}</span>${nome ? `<span class="nm">${esc(nome)}</span>` : ''}`;
     layer.appendChild(el);
     setTimeout(() => el.remove(), 3300);
   });
