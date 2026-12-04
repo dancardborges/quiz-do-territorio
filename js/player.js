@@ -1,7 +1,7 @@
 // Tela do celular (jogador)
-import { B } from './backend.js?v=24';
-import { $, show, esc, toast, brand, errMsg, COLORS, LETTERS, ICONS, rankOf, fmt } from './ui.js?v=24';
-import { REACOES, figEmoji, figValid, randomFig, figPicker } from './figurinhas.js?v=24';
+import { B } from './backend.js?v=25';
+import { $, show, esc, toast, brand, errMsg, COLORS, LETTERS, ICONS, rankOf, fmt } from './ui.js?v=25';
+import { REACOES, figEmoji, figValid, randomFig, figPicker } from './figurinhas.js?v=25';
 
 brand();
 const params = new URLSearchParams(location.search);

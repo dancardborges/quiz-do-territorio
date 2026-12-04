@@ -422,3 +422,16 @@ body:has(#s-question.active) .footer-tag, body:has(#s-reveal.active) .footer-tag
 .coverscreen[hidden] { display: none; }
 .coverscreen img { max-width: 100%; max-height: calc(100vh - 130px); object-fit: contain; border-radius: 14px; box-shadow: 0 20px 60px rgba(0,0,0,.5); animation: coverIn .7s ease-out; }
 @keyframes coverIn { from { opacity: 0; transform: scale(.96); } }
+
+/* logo 8 bits do jogo, dentro do quadro do PIN */
+.joinbox { position: relative; }
+.gamelogo { position: absolute; right: 30px; bottom: 20px; display: flex; align-items: center; gap: 18px; animation: glFloat 3s ease-in-out infinite; }
+.gamelogo .pin8 { width: clamp(70px, 7vw, 112px); height: auto; filter: drop-shadow(5px 5px 0 rgba(20,44,71,.25)); animation: glBob 1.2s steps(2) infinite; }
+.gl-txt { display: flex; flex-direction: column; gap: 8px; font-family: var(--pixel); color: var(--navy); line-height: 1; }
+.gl-a { font-size: clamp(.9rem, 1.5vw, 1.4rem); color: #1B6FB5; }
+.gl-b { font-size: clamp(1.3rem, 2.4vw, 2.3rem); text-shadow: 3px 3px 0 #F4B63A; letter-spacing: .02em; }
+.gl-c { font-size: clamp(.5rem, .75vw, .7rem); color: #6B7A8C; letter-spacing: .08em; }
+@keyframes glBob { 50% { transform: translateY(-4px); } }
+@keyframes glFloat { 50% { transform: translateY(-2px); } }
+@media (max-width: 1250px) { .gamelogo { position: static; margin-top: 14px; } }
+@media (prefers-reduced-motion: reduce) { .gamelogo, .gamelogo .pin8 { animation: none; } }
