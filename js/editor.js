@@ -1,6 +1,6 @@
 // Editor de quiz
-import { B } from './backend.js?v=23';
-import { $, $$, esc, toast, brand, errMsg, COLORS, ICONS, POINT_LEVELS, parsePoints } from './ui.js?v=23';
+import { B } from './backend.js?v=24';
+import { $, $$, esc, toast, brand, errMsg, COLORS, ICONS, POINT_LEVELS, parsePoints } from './ui.js?v=24';
 
 brand();
 const params = new URLSearchParams(location.search);
@@ -26,6 +26,18 @@ $('#bulkApply').addEventListener('click', () => {
 window.addEventListener('beforeunload', (e) => { if (dirty) { e.preventDefault(); e.returnValue = ''; } });
 const touch = () => { dirty = true; sizeInfo(); };
 
+let cover = '';
+function renderCover() {
+  const box = $('#coverBox');
+  box.innerHTML = `<label class="btn light small">🖼 ${cover ? 'Trocar imagem de abertura' : 'Escolher imagem de abertura'}<input type="file" accept="image/*" id="coverIn" hidden></label>
+    ${cover ? `<img class="thumb" src="${cover}" alt="" style="max-height:90px"><button class="btn danger small" type="button" id="coverDel">Remover</button>` : '<span style="opacity:.7;font-size:.9rem">Opcional: banner do encontro, logo, boas-vindas…</span>'}`;
+  $('#coverIn').onchange = async (e) => {
+    const f = e.target.files[0]; if (!f) return;
+    try { cover = await shrink(f, 1280, 0.72); touch(); renderCover(); } catch { toast('Não consegui abrir essa imagem.'); }
+  };
+  const d = $('#coverDel'); if (d) d.onclick = () => { cover = ''; touch(); renderCover(); };
+}
+
 async function boot() {
   try { await B.init('host'); } catch (e) { toast(errMsg(e), 8000); return; }
   B.onHost(async (u) => {
@@ -36,9 +48,11 @@ async function boot() {
       else {
         $('#title').value = q.title || '';
         $('#desc').value = q.description || '';
+        cover = q.cover || '';
         qs = (q.questions || []).map((x) => ({ ...blank(), ...x, options: [...x.options, '', '', '', ''].slice(0, x.type === 'tf' ? 2 : 4) }));
       }
     } else qs = [blank()];
+    renderCover();
     render();
   });
 }
@@ -147,6 +161,7 @@ function payload() {
   return {
     title: $('#title').value.trim(),
     description: $('#desc').value.trim(),
+    cover: cover || '',
     questions: qs.map((q) => {
       // remove respostas vazias e ajusta a marcação da certa
       const keep = q.options.map((o, k) => [o.trim(), k]).filter(([o]) => o);

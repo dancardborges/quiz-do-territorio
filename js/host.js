@@ -1,10 +1,10 @@
 // Tela do apresentador (telão)
-import { B } from './backend.js?v=23';
+import { B } from './backend.js?v=24';
 import {
   $, $$, show, esc, toast, brand, errMsg, COLORS, LETTERS, ICONS, scoreFor, pointLevel, shuffled, fmt, Sound,
-} from './ui.js?v=23';
-import { EXEMPLO } from './exemplo.js?v=23';
-import { figEmoji } from './figurinhas.js?v=23';
+} from './ui.js?v=24';
+import { EXEMPLO } from './exemplo.js?v=24';
+import { figEmoji } from './figurinhas.js?v=24';
 
 brand();
 const params = new URLSearchParams(location.search);
@@ -65,7 +65,7 @@ document.addEventListener('keydown', (e) => {
   if (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName)) return;
   if (e.key === 'f' || e.key === 'F') { toggleFull(); return; }
   if (e.key === ' ' || e.key === 'Enter' || e.key === 'ArrowRight') {
-    const map = { lobby: '#startBtn', reveal: '#toBoardBtn', board: '#nextBtn' };
+    const map = { lobby: '#startBtn', cover: '#coverGo', reveal: '#toBoardBtn', board: '#nextBtn' };
     const b = map[state] && $(map[state]);
     if (b && !b.disabled) { e.preventDefault(); b.click(); }
   }
@@ -300,11 +300,26 @@ async function countdown() {
 
 $('#startBtn').onclick = async () => {
   $('#startBtn').disabled = true;
+  if (quiz.cover) {
+    // Imagem de abertura: fica no telão até o apresentador clicar em "Iniciar quiz"
+    state = 'cover';
+    $('#coverImg').src = quiz.cover;
+    $('#coverScreen').hidden = false;
+    return;
+  }
+  beginQuiz();
+};
+$('#coverGo').onclick = () => {
+  if (state !== 'cover') return;
+  $('#coverScreen').hidden = true;
+  beginQuiz();
+};
+async function beginQuiz() {
   Sound.lobby(false); stopLobbyFx();
   state = 'starting';
   await countdown();
   goIntro(0);
-};
+}
 
 // ---------- perguntas ----------
 function buildCur(i, ord) {
