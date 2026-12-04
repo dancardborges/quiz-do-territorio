@@ -435,3 +435,8 @@ body:has(#s-question.active) .footer-tag, body:has(#s-reveal.active) .footer-tag
 @keyframes glFloat { 50% { transform: translateY(-2px); } }
 @media (max-width: 1250px) { .gamelogo { position: static; margin-top: 14px; } }
 @media (prefers-reduced-motion: reduce) { .gamelogo, .gamelogo .pin8 { animation: none; } }
+
+/* Press Start 2P não tem Ó maiúsculo: acento desenhado em pixel */
+.gl-b .acc { position: relative; display: inline-block; }
+.gl-b .acc::before { content: ''; position: absolute; left: 42%; top: -.34em; width: .3em; height: .16em; background: currentColor; transform: skewX(-35deg); box-shadow: .1em .1em 0 #F4B63A; }
+.gl-txt { gap: 12px; }
