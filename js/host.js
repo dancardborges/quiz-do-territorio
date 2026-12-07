@@ -1,10 +1,10 @@
 // Tela do apresentador (telão)
-import { B } from './backend.js?v=27';
+import { B } from './backend.js?v=28';
 import {
   $, $$, show, esc, toast, brand, errMsg, COLORS, LETTERS, ICONS, scoreFor, pointLevel, shuffled, fmt, Sound,
-} from './ui.js?v=27';
-import { EXEMPLO } from './exemplo.js?v=27';
-import { figEmoji } from './figurinhas.js?v=27';
+} from './ui.js?v=28';
+import { EXEMPLO } from './exemplo.js?v=28';
+import { figEmoji } from './figurinhas.js?v=28';
 
 brand();
 const params = new URLSearchParams(location.search);

@@ -425,12 +425,12 @@ body:has(#s-question.active) .footer-tag, body:has(#s-reveal.active) .footer-tag
 
 /* logo 8 bits do jogo, dentro do quadro do PIN */
 .joinbox { position: relative; }
-.gamelogo { position: absolute; right: 28px; bottom: 26px; display: flex; align-items: center; gap: 12px; opacity: .95; animation: glFloat 3s ease-in-out infinite; }
-.gamelogo .pin8 { width: clamp(42px, 3.8vw, 64px); height: auto; filter: drop-shadow(5px 5px 0 rgba(20,44,71,.25)); animation: glBob 1.2s steps(2) infinite; }
+.gamelogo { position: absolute; right: 28px; bottom: 26px; display: flex; align-items: center; gap: 14px; opacity: .95; animation: glFloat 3s ease-in-out infinite; }
+.gamelogo .pin8 { width: clamp(52px, 4.8vw, 82px); height: auto; filter: drop-shadow(5px 5px 0 rgba(20,44,71,.25)); animation: glBob 1.2s steps(2) infinite; }
 .gl-txt { display: flex; flex-direction: column; gap: 8px; font-family: var(--pixel); color: var(--navy); line-height: 1; }
-.gl-a { font-size: clamp(.55rem, .85vw, .8rem); color: #1B6FB5; }
-.gl-b { font-size: clamp(.8rem, 1.35vw, 1.3rem); text-shadow: 2px 2px 0 #F4B63A; letter-spacing: .02em; }
-.gl-c { font-size: clamp(.38rem, .48vw, .5rem); color: #6B7A8C; letter-spacing: .08em; }
+.gl-a { font-size: clamp(.68rem, 1.05vw, 1rem); color: #1B6FB5; }
+.gl-b { font-size: clamp(1rem, 1.7vw, 1.65rem); text-shadow: 2px 2px 0 #F4B63A; letter-spacing: .02em; }
+.gl-c { font-size: clamp(.45rem, .6vw, .6rem); color: #6B7A8C; letter-spacing: .08em; }
 @keyframes glBob { 50% { transform: translateY(-4px); } }
 @keyframes glFloat { 50% { transform: translateY(-2px); } }
 @media (max-width: 1350px) { .gamelogo { position: static; margin-top: 12px; } }
@@ -439,4 +439,4 @@ body:has(#s-question.active) .footer-tag, body:has(#s-reveal.active) .footer-tag
 /* Press Start 2P não tem Ó maiúsculo: acento desenhado em pixel */
 .gl-b .acc { position: relative; display: inline-block; }
 .gl-b .acc::before { content: ''; position: absolute; left: 42%; top: -.34em; width: .3em; height: .16em; background: currentColor; transform: skewX(-35deg); box-shadow: .1em .1em 0 #F4B63A; }
-.gl-txt { gap: 7px; }
+.gl-txt { gap: 9px; }
