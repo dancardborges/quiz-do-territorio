@@ -1,7 +1,7 @@
 // Tela do celular (jogador)
-import { B } from './backend.js?v=28';
-import { $, show, esc, toast, brand, errMsg, COLORS, LETTERS, ICONS, rankOf, fmt } from './ui.js?v=28';
-import { REACOES, figEmoji, figValid, randomFig, figPicker } from './figurinhas.js?v=28';
+import { B } from './backend.js?v=29';
+import { $, show, esc, toast, brand, errMsg, COLORS, LETTERS, ICONS, rankOf, fmt } from './ui.js?v=29';
+import { REACOES, figEmoji, figValid, randomFig, figPicker } from './figurinhas.js?v=29';
 
 brand();
 const params = new URLSearchParams(location.search);
@@ -104,7 +104,7 @@ document.querySelectorAll('[data-react]').forEach((bar) => {
 });
 let lastReact = 0, reactCount = 0, reactPhase = '';
 document.addEventListener('click', (ev) => {
-  const b = ev.target.closest('.reactbtn'); if (!b || !pin || !me) return;
+  const b = ev.target.closest('.reactbtn'); if (!b || !pin || !me || !G || G.state !== 'lobby') return;
   const phase = G ? G.state + ':' + G.qIndex : '';
   if (phase !== reactPhase) { reactPhase = phase; reactCount = 0; }
   const now = Date.now();
@@ -130,7 +130,7 @@ function render() {
   setNames();
   clearInterval(timerH);
   const st = G.state;
-  showReacts(st === 'lobby' || st === 'reveal' || st === 'board' || st === 'end');
+  showReacts(st === 'lobby'); // reações só na sala de espera
   if (st !== 'lobby') $('#figSheet').hidden = true;
   if (st === 'lobby') { show('s-lobby'); return; }
   if (st === 'end') { renderEnd(); return; }

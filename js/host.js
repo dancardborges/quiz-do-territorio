@@ -1,10 +1,10 @@
 // Tela do apresentador (telão)
-import { B } from './backend.js?v=28';
+import { B } from './backend.js?v=29';
 import {
   $, $$, show, esc, toast, brand, errMsg, COLORS, LETTERS, ICONS, scoreFor, pointLevel, shuffled, fmt, Sound,
-} from './ui.js?v=28';
-import { EXEMPLO } from './exemplo.js?v=28';
-import { figEmoji } from './figurinhas.js?v=28';
+} from './ui.js?v=29';
+import { EXEMPLO } from './exemplo.js?v=29';
+import { figEmoji } from './figurinhas.js?v=29';
 
 brand();
 const params = new URLSearchParams(location.search);
@@ -164,7 +164,7 @@ function watchReactions() {
   if (unR) unR();
   rPin = pin;
   unR = B.watchReactions(pin, (r) => {
-    if (state === 'question' || state === 'closing' || state === 'intro' || state === 'starting' || state === 'bonus') return;
+    if (state !== 'lobby') return; // reações só na sala de espera
     bumpEnergy(r.uid);
     const layer = $('#reactLayer');
     if (!layer || layer.childElementCount > 50) return;
@@ -315,6 +315,7 @@ $('#coverGo').onclick = () => {
   beginQuiz();
 };
 async function beginQuiz() {
+  if (unR) { unR(); unR = null; } // para de escutar reações quando o jogo começa (deixa o jogo mais leve)
   Sound.lobby(false); stopLobbyFx();
   state = 'starting';
   await countdown();
